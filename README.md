@@ -1,259 +1,159 @@
-# Positionless NBA Player Archetypes — Project Overview
+# Positionless NBA Player Archetypes
 
-## 1. Purpose
+An unsupervised-learning pipeline that groups the 379 NBA players with at least 500 minutes in the 2025-26 regular
+season by *how they play*, finds the league's one-of-a-kind players, and measures what the five official positions
+miss. Six notebooks go from raw Basketball-Reference tables to validated player archetypes. The full manual is the
+[System Book](SYSTEM_BOOK.md).
 
-The NBA still describes players with five positions (PG, SG, SF, PF, C), but the modern game no longer works that
-way: centres run the offense, forwards shoot half their shots from three, and "point guard" describes a skill set more
-than a spot on the floor.
+[Purpose](#purpose) · [Core pipeline](#core-pipeline) · [Main findings](#main-findings) · [Quick start](#quick-start) ·
+[Running on real data](#running-on-real-data) · [Outputs at a glance](#outputs-at-a-glance) ·
+[Project architecture](#project-architecture)
 
-**The question:** if we ignore the position labels and group players only by *what they actually do on the court*,
-which groups emerge, how well do they match the official positions, and which players fit no group at all?
+## Purpose
 
-**The goal:** an unsupervised-learning pipeline that turns box-score and shooting data into data-driven **player
-archetypes**, identifies **one-of-a-kind players**, and measures how much the five-position system misses.
+The NBA still describes players with five positions, but centres now run offenses and forwards shoot half their shots
+from three. The project asks: **if players are grouped only by what they do on the court, which groups emerge, how well
+do they match the official positions, and which players fit no group at all?** It deliberately uses only techniques
+practised in the course; how each step maps to the homework is in [docs/HOMEWORK_MAPPING.md](docs/HOMEWORK_MAPPING.md).
 
-**Constraint:** the project deliberately uses **only techniques practised in the course homework** (EDA, scaling,
-PCA, k-means, DBSCAN, silhouette, z-scores, and for validation confusion-matrix metrics, KNN and decision trees with
-cross-validation, and R² of a linear regression). How each step maps to the homework is documented in
-[`docs/HOMEWORK_MAPPING.md`](docs/HOMEWORK_MAPPING.md); the notebooks themselves are written as a standalone project.
+→ System Book: [1.1 Purpose](SYSTEM_BOOK.md#11-purpose) · [1.7 Guiding principles](SYSTEM_BOOK.md#17-guiding-principles-and-notation)
 
----
+## Core pipeline
 
-## 2. Data
+1. **EDA** ([`01_EDA.ipynb`](SYSTEM_BOOK.md#21-notebook-01-exploratory-data-analysis)): 500-minute filter (582 → 379 players), structural missing values, skewness, redundancy.
+2. **Features & scaling** ([`02_Features_Scaling.ipynb`](SYSTEM_BOOK.md#22-notebook-02-features-and-scaling)): 13 style features in four dimensions (shot diet, creation,
+   rebounding, defense); power transform for clustering, standardisation for anomalies.
+3. **PCA** ([`03_PCA.ipynb`](SYSTEM_BOOK.md#23-notebook-03-principal-component-analysis)): three style axes, interior ↔ perimeter, on-ball creator ↔ off-ball finisher,
+   disruptor ↔ scorer (69% of the variance).
+4. **Clustering** ([`04_Clustering.ipynb`](SYSTEM_BOOK.md#24-notebook-04-clustering)): k-means into **3 families** (On-Ball Creator, Off-Ball Perimeter, Big) and
+   **8 archetypes**; silhouette, bootstrap stability, border players; DBSCAN.
+5. **Anomalies** ([`05_Anomalies.ipynb`](SYSTEM_BOOK.md#25-notebook-05-anomaly-detection)): statistical unicorns vs. border players, from DBSCAN noise persistence,
+   distance to centroid and extreme z-scores.
+6. **Validation** ([`06_Validation.ipynb`](SYSTEM_BOOK.md#26-notebook-06-validation)): families and archetypes against listed and played positions.
 
-| Item | Detail |
+| Validation tool | Question it answers |
 |---|---|
-| Source | Basketball-Reference season tables, via the public mirror `sumitrodatta/bball-reference-datasets` (built by `scripts/fetch_data.py`) |
-| Season | **2025-26 regular season** (the most recent complete season) |
-| Tables | per-game, per-100 possessions, advanced, season totals, shot-zone shooting, play-by-play position estimates |
-| Raw size | 582 players × 127 columns, one row per player (traded players use their season-total row) |
-| Analysed population | **379 players with ≥ 500 minutes** (low-minute players have unreliable rate stats) |
-| Ground truth for validation | listed position `pos`, and `pos_played` = position with the most minutes (play-by-play) |
+| Adjusted Rand Index + permutation baseline | Are archetypes and positions related beyond chance? |
+| R² of a regression on group dummies | Which aspects of style does each grouping explain? |
+| Cross-tabulation read as a confusion matrix | If each archetype "predicts" a position, how often is it right? |
+| KNN and decision tree, stratified cross-validation | Can playing style predict the position? |
+| Silhouette by labelling | Which labelling forms compact groups in style space? |
 
-Details: [`data/README.md`](data/README.md).
+→ System Book: [1.2 The pipeline at a glance](SYSTEM_BOOK.md#12-the-pipeline-at-a-glance) ·
+[2. The six-notebook pipeline](SYSTEM_BOOK.md#2-the-six-notebook-pipeline) ·
+[2.6 Notebook 06: Validation](SYSTEM_BOOK.md#26-notebook-06-validation)
 
----
+## Main findings
 
-## 3. The pipeline
-
-| # | Notebook | Purpose | Main output |
-|---|---|---|---|
-| 01 | `01_EDA.ipynb` | Understand the data and make the preprocessing decisions | `nba_2025_26_mp500.csv` |
-| 02 | `02_Features_Scaling.ipynb` | Build a clean, non-redundant, scaled feature matrix | `features_raw / _power / _standard.csv` |
-| 03 | `03_PCA.ipynb` | Find and name the main axes of playing style | `pca_scores.csv` |
-| 04 | `04_Clustering.ipynb` | Group players into families and archetypes | `archetypes.csv` |
-| 05 | `05_Anomalies.ipynb` | Find statistical unicorns and separate them from border players | `anomalies.csv` |
-| 06 | `06_Validation.ipynb` | Validate the groups against listed and played positions; what archetypes add | `validation_summary.csv` |
-
-### 01 — Exploratory Data Analysis
-- Inspection (`info`, `head`), **500-minute filter** (582 → 379 players).
-- **Missing values are structural**: shooting percentages are undefined when a player took zero attempts, so they are
-  excluded rather than imputed (median imputation would make non-shooting centres "35% three-point shooters").
-- **Skewness** of the role stats (13 of 23 candidates have |skew| > 1), which motivates a power transform.
-- **Correlation heatmap**: removes redundant groups; per-100 stats preferred over per-game (per-game stats track minutes).
-- **Boxplots by position**: only centres are clearly distinct; usage is almost unrelated to position (R² on position dummies = 0.05).
-  Listed position matches the most-played position for 77% of players.
-
-### 02 — Feature Selection & Scaling
-- **13 style features in four dimensions** (no missing values, no imputation):
-
-  | Dimension | Features |
-  |---|---|
-  | Shot diet | 3PA rate, corner-3 rate, mid-range share, rim share, free-throw rate |
-  | Creation | usage, AST%, TOV%, % of made 2s assisted |
-  | Rebounding | ORB%, DRB% |
-  | Defense | BLK%, STL% |
-
-- Engineered features: `mid_share` (merged mid-range zones), `corner3_rate` (corner threes as a share of all shots).
-- Redundancy check: the naive zone set is perfectly collinear (VIF ≈ 88,000); the selected set has max VIF 8.8.
-- **Scaler comparison** (StandardScaler, PowerTransformer, QuantileTransformer): **PowerTransformer** for PCA and
-  clustering, **StandardScaler** for anomaly detection; QuantileTransformer rejected (ties create artificial outliers).
-
-### 03 — PCA
-- **3 components carry real structure** (69% of variance):
-
-  | Axis | Share | Meaning |
-  |---|---|---|
-  | PC1 | 32% | Interior ↔ Perimeter |
-  | PC2 | 26% | On-ball creator ↔ Off-ball finisher |
-  | PC3 | 11% | Disruptor / connector ↔ Self-sufficient scorer |
-
-- Position explains PC1 well (R² ≈ 0.6) but **PC2 and PC3 hardly at all** (R² ≤ 0.16): the five positions are
-  essentially a one-dimensional (size) description of a three-dimensional reality.
-- The axes are identical under both scalers (|cos| ≈ 0.996).
-
-### 04 — Clustering
-- **k-means** (primary model), k chosen with **inertia (elbow), silhouette and bootstrap stability**.
-- Silhouette is low at every k (≤ 0.21): roles form a **continuum**, not islands.
-- **Two-level taxonomy**:
-  - **3 families** (statistical optimum, stability ≈ 0.84): On-Ball Creator · Off-Ball Perimeter · Big.
-  - **8 archetypes** (useful granularity): Primary Creator · Shot-Making Guard · Secondary Scoring Wing · Spot-Up Floor
-    Spacer · Defensive Disruptor · Stretch Forward · Hub Big · Rim-Running Big.
-- Per-archetype reliability (bootstrap Jaccard): Rim-Running Big highly stable (0.86), Secondary Scoring Wing unstable
-  (0.46, the "versatile / no specialty" middle of the map).
-- **Border players**: 78 players with silhouette < 0.05, each with a "second archetype" (the nearest other one).
-- **DBSCAN** (ε × `min_samples` sweep): never more than two sizeable dense regions (rim-running bigs vs. everyone else);
-  at a larger ε only 15 players remain noise.
-
-### 05 — Anomaly Detection
-- Three measures on the standardised features:
-  1. **DBSCAN noise persistence**: the exact smallest ε at which each player stops being noise.
-  2. **Distance to the archetype centroid**.
-  3. **Extreme z-scores** (which skill is unusual).
-- Combined with the **silhouette** into four groups:
-
-  | Group | n | Examples |
-  |---|---|---|
-  | Statistical unicorns (top 5%, clearly in one archetype) | 17 | Dwight Powell, DeRozan, Wembanyama, McConnell, Draymond Green, Jokić, Giannis, Dončić |
-  | Unique hybrids (top 5%, between archetypes) | 2 | Paul Reed, Josh Green |
-  | Border players (in-between, ordinary profile) | 76 | Brunson, Curry, Bam Adebayo |
-  | Typical | 284 | |
-
-- **Being unusual and being in-between are different things**: the silhouette is essentially uncorrelated with the
-  anomaly measures.
-
-### 06 — Validation
-- **Adjusted Rand Index** against positions is low but far above chance:
-
-  | Comparison | ARI | Permutation baseline (1,000 shuffles) |
-  |---|---|---|
-  | 8 archetypes vs. listed / played position | 0.14 / 0.16 | null mean ≈ 0.000, max ≈ 0.02, p = 0.001 |
-  | 3 families vs. listed / played position | 0.17 / 0.18 | null mean ≈ 0.000, max ≈ 0.02, p = 0.001 |
-  | Listed vs. played position (reference) | 0.54 | — |
-
-  Archetypes are *related to* positions but are not a relabelling of them.
-- **Cross-tabulation read as a confusion matrix**: only Rim-Running Big is essentially one position (90% listed C);
-  size-weighted archetype purity is 50%. Mapping each archetype to its most common position is right for 50% of
-  players (macro F1 0.45). C is recovered best (F1 0.72); no archetype is mostly listed SF, so SF is never predicted.
-- **R² of a regression on one-hot group dummies** (share of variance explained), mean over the 13 style features:
-  listed position **0.27**, 3 families 0.39, 8 archetypes **0.54**. Position explains the size features (ORB% 0.55,
-  DRB% 0.53, BLK% 0.46) and is slightly better than archetypes on DRB%, but almost none of usage (0.05 vs. 0.57),
-  steals, mid-range share or turnovers. The gain holds on 7 held-out style descriptors (0.28 → 0.53).
-- **Supervised check** (13 power-transformed features, 5-fold stratified CV, best setting):
-
-  | Target | Majority baseline | Best KNN accuracy (macro F1) | Best tree accuracy (macro F1) |
-  |---|---|---|---|
-  | Listed position | 0.27 | 0.59 ± 0.05 (0.58), K = 11 | 0.57 ± 0.04 (0.56), depth 4 |
-  | 8 archetypes | 0.16 | 0.88 ± 0.04 (0.87), K = 17 | 0.69 ± 0.04 (0.69), depth 7 |
-  | 3 families | 0.46 | 0.94 ± 0.02 (0.92), K = 12 | 0.87 ± 0.02 (0.85), depth 3 |
-
-  Archetypes and families were built from these features, so their scores are an expected ceiling (partly
-  circular). The finding is that style predicts the listed position only moderately: about 4 players in 10 are
-  misassigned.
-- **Silhouette** in the 13-feature space: listed position 0.023, played position 0.025, archetypes 0.13, families
-  0.21. On the PC1 × PC2 map, position medians are ordered along PC1; archetype medians spread over both axes.
-- **Style, not quality**: archetype explains about 21% of the variance in BPM (position 7%); every archetype contains
-  players with a negative BPM.
-- **Unicorns vs. positions**: 10 of the 17 statistical unicorns are centres; border players are most common among
-  small forwards (29%) and shooting guards (23%).
-
----
-
-## 4. Tools
-
-### Language and libraries
-
-| Tool | Used for |
+| Finding | Evidence |
 |---|---|
-| **Python 3** + **Jupyter** | All analysis, one notebook per stage |
-| **pandas**, **NumPy** | Loading, merging, filtering, feature engineering |
-| **matplotlib**, **seaborn** | Histograms, boxplots, heatmaps, scatter maps, scree plots |
-| **SciPy** | Skewness / kurtosis, Spearman correlation, pairwise distances |
-| **scikit-learn** | Scaling, PCA, k-means, DBSCAN, nearest neighbours, silhouette, Adjusted Rand Index, linear regression, KNN and decision-tree classifiers, stratified cross-validation, classification metrics |
+| Positions describe one dimension, size | Position explains PC1 (R² ≈ 0.6) but hardly PC2–PC3 (R² ≤ 0.16) |
+| Archetypes explain twice as much style variance | Mean R² over 13 features: positions 0.27, families 0.39, archetypes 0.54 |
+| Related to positions, not a relabelling | ARI 0.14–0.18; 1,000 label shuffles give about 0.000 (p = 0.001) |
+| Style predicts position only moderately | Best cross-validated accuracy 0.59 (majority baseline 0.27) |
+| Roles form a continuum | Silhouette ≤ 0.21 at every k; DBSCAN sees one connected cloud |
+| Unusual ≠ in-between | 17 unicorns (10 of them centres) vs. 76 border players (mostly wings) |
+| Archetypes describe style, not quality | Archetype explains about 21% of BPM variance; every archetype has players with negative BPM |
 
-Dependencies: [`requirements.txt`](requirements.txt).
+→ System Book: [3.1 Cross-notebook takeaways](SYSTEM_BOOK.md#31-cross-notebook-takeaways) ·
+[3.4 Remaining limitations](SYSTEM_BOOK.md#34-remaining-limitations)
 
-### Methods used
+## Quick start
 
-| Area | Methods |
-|---|---|
-| EDA | `info` / `head`, missing-value report, histograms, correlation heatmap, boxplots |
-| Preprocessing | minutes filter, structural-missingness handling, feature engineering, `StandardScaler`, `PowerTransformer` (Yeo-Johnson), `QuantileTransformer` (compared) |
-| Dimensionality reduction | PCA: scree plot, loadings, 2-D projection, biplot |
-| Clustering | **k-means** (inertia, silhouette, centroids), **DBSCAN** (ε, `min_samples`, core / border / noise) |
-| Cluster quality | silhouette (average and per player), bootstrap stability |
-| Anomaly detection | DBSCAN noise persistence, distance to centroid, z-scores |
-| Comparison / validation | cross-tabulations read as a confusion matrix (accuracy, precision, recall, F1), R² of a `LinearRegression` on one-hot group dummies, KNN and decision trees with `StratifiedKFold` cross-validation and a majority baseline, silhouette by labelling, PCA maps, group medians and boxplots; ARI with a permutation baseline as a supporting check |
-
-**One measure of "variance explained" throughout.** Wherever the project asks how much of a variable a grouping
-explains (style stats by position in 01, PCA axes by position in 03, style and value stats by position, family and
-archetype in 06), it uses the same tool: the R² of a `LinearRegression` on one-hot group dummies.
-
-**Supporting checks beyond the homework** (used to verify decisions, not as models): variance inflation factor (VIF),
-parallel analysis for PCA, bootstrap ARI / Jaccard stability, k-distance plot, exact DBSCAN noise persistence,
-Adjusted Rand Index (ARI) and its permutation baseline (notebook 06), and held-out style features for a fairer R²
-comparison (notebook 06).
-
-**Deliberately not used** (outside the course): Gaussian Mixture Models, hierarchical / Ward clustering, Isolation
-Forest, Local Outlier Factor, Calinski-Harabasz and Davies-Bouldin indices.
-
----
-
-## 5. Repository structure
-
-```
-NBA_ModernAge_Position/
-├── PROJECT_OVERVIEW.md          ← this file
-├── requirements.txt
-├── scripts/
-│   └── fetch_data.py            builds data/ from the Basketball-Reference mirror
-├── data/
-│   ├── README.md                data dictionary and notes
-│   ├── nba_2025_26_players.csv  582 players, all tables merged
-│   ├── raw/                     season-filtered source tables (every team stint)
-│   └── processed/               outputs of each notebook, only what is used downstream (see data/README.md)
-├── notebooks/
-│   ├── 01_EDA.ipynb
-│   ├── 02_Features_Scaling.ipynb
-│   ├── 03_PCA.ipynb
-│   ├── 04_Clustering.ipynb
-│   ├── 05_Anomalies.ipynb
-│   └── 06_Validation.ipynb
-└── docs/
-    └── HOMEWORK_MAPPING.md      notebook steps ↔ course homework exercises
-```
-
-## 6. How to run
+Install (Python 3.10 or newer):
 
 ```bash
 pip install -r requirements.txt
 ```
 
+The data is in the repository. Open the notebooks in order:
+
 ```bash
-python scripts/fetch_data.py
+jupyter notebook notebooks/
 ```
 
-Then run the notebooks in order (01 → 06); each one reads the previous one's output from `data/processed/`. The data
-is already included in the repository, so the fetch step is only needed to rebuild it.
+Or run all six headless (each reads the previous one's outputs):
 
----
+```bash
+for nb in notebooks/0*.ipynb; do jupyter nbconvert --to notebook --execute --inplace "$nb"; done
+```
 
-## 7. Key takeaways
+Reproduce every number quoted in the System Book (`--only 2.4` limits the output to one notebook's section):
 
-1. **Roles are continuous.** There are no empty gaps between most archetypes (low silhouette, a single connected DBSCAN
-   cloud). Clusters partition a continuum.
-2. **Positions capture one dimension, size.** On-ball creation, the second-largest source of difference between
-   players, is almost invisible to position labels: position explains 5% of the variance in usage, archetypes 57%.
-   Over all 13 style features, archetypes explain about twice as much variance as positions (mean R² 0.54 vs. 0.27),
-   and positions barely form groups in style space (silhouette 0.02 vs. 0.13).
-3. **"Centre" and "guard" each hide several jobs.** For example, Rim-Running Big, Hub Big and Stretch Forward for
-   centres.
-4. **Only the rim-running big is a sharply separated role.** It is the most stable archetype and the only one DBSCAN
-   isolates as its own dense region.
-5. **Unusual ≠ in-between.** Unicorns are extreme versions of a role, mostly centres; border players are ordinary
-   profiles that mix two neighbouring roles, mostly wings.
-6. **Archetypes are related to positions, not a relabelling.** ARI 0.14–0.18, far above the chance baseline but far
-   below the 0.54 agreement between the two position labels themselves. Read as a confusion matrix, archetypes
-   "predict" the listed position for only 50% of players, and a classifier that sees only playing style recovers the
-   position for about 59% (vs. 88% for archetypes, which are built from style).
-7. **Archetypes describe style, not quality.** Every archetype contains both strong and weak players.
+```bash
+python scripts/book_evidence.py
+```
 
-**Limitations:** box-score data under-describes defence; one season only; a 500-minute cut-off; k = 8 was chosen
-partly for interpretability (k = 3 is the statistical optimum); archetypes were built from the same 13 features used
-in the R², silhouette and cross-validation comparisons, so their scores there are partly circular (held-out features
-reduce but do not remove this).
+→ System Book: [1.6 Running and reproducing](SYSTEM_BOOK.md#16-running-and-reproducing)
 
-**Next step:** the core pipeline (01 → 06) is complete. Possible extensions: assigning a different season's players
-to the 2025-26 archetype centroids (a validation that is not circular, since those players were not used to build
-the archetypes) and tracking how roles change over time; a "closest comparable player" lookup (cosine vs. Euclidean
-similarity); and a short written report or slide summary of the findings.
+## Running on real data
+
+Notebook 01 reads exactly one file, `data/nba_2025_26_players.csv`; every later notebook reads only what the previous
+ones wrote to `data/processed/`. Nothing is downloaded or generated while the notebooks run. To build a file for
+another season:
+
+```bash
+python scripts/fetch_data.py --season 2025
+```
+
+| Option | Meaning |
+|---|---|
+| `--season N` | Season ending in year N (default 2026 = 2025-26) |
+| `--src PATH` | Use a local copy of the source `Data/` folder instead of cloning it |
+| `--out PATH` | Output folder (default `data/`) |
+
+Then point the first code cell of `01_EDA.ipynb` at the new file. The anchor players that name the archetypes
+(notebook 04) must exist in that season, and every run **overwrites** the files in `data/processed/`.
+
+→ System Book: [1.3 Data collection](SYSTEM_BOOK.md#13-data-collection) · [1.4 Input data](SYSTEM_BOOK.md#14-input-data) ·
+[1.6 Running and reproducing](SYSTEM_BOOK.md#16-running-and-reproducing)
+
+## Outputs at a glance
+
+| Output | What you get |
+|---|---|
+| The six notebooks | Every figure and table embedded, with Goal / Why it matters / What to look for before each code cell and Findings after each section |
+| `data/processed/archetypes.csv` | Each player's family, archetype, silhouette and border flag, plus PCA coordinates |
+| `data/processed/anomalies.csv` | Each player's anomaly measures, score, category (unicorn / unique hybrid / border / typical) and signature features |
+| `data/processed/validation_summary.csv` | ARI with permutation baseline, R² tables, confusion-matrix scores, CV results, silhouettes |
+| `data/processed/features_*.csv`, `pca_scores.csv`, `nba_2025_26_mp500.csv` | Intermediate tables passed between notebooks |
+
+→ System Book: [1.5 Architecture and data flow](SYSTEM_BOOK.md#15-architecture-and-data-flow) ·
+[3.2 Reading the archetypes together](SYSTEM_BOOK.md#32-reading-the-archetypes-together)
+
+## Project architecture
+
+```
+ sumitrodatta/bball-reference-datasets (GitHub mirror of Basketball-Reference)
+        │  scripts/fetch_data.py
+        ▼
+ data/raw/*_2026.csv ──► data/nba_2025_26_players.csv   582 players × 127 columns
+                                   │
+              01_EDA ──────────────┴──► processed/nba_2025_26_mp500.csv      379 players
+                                   │
+              02_Features_Scaling ─┴──► processed/features_raw|power|standard.csv
+                                   │
+              03_PCA ──────────────┴──► processed/pca_scores.csv
+                                   │
+              04_Clustering ───────┴──► processed/archetypes.csv           family, archetype, silhouette
+                                   │
+              05_Anomalies ────────┴──► processed/anomalies.csv            unicorns, border players
+                                   │
+              06_Validation ───────┴──► processed/validation_summary.csv   conclusions
+```
+
+| File | Purpose |
+|---|---|
+| `README.md` | This overview |
+| `SYSTEM_BOOK.md` | Full manual: data and usage, one section per notebook (method, worked example, findings), synthesis and design evolution |
+| `requirements.txt` | Python dependencies |
+| `scripts/fetch_data.py` | Builds `data/` from the Basketball-Reference mirror |
+| `scripts/book_evidence.py` | Re-derives every worked example and evidence table in the System Book |
+| `notebooks/01_EDA.ipynb` … `06_Validation.ipynb` | The six pipeline stages |
+| `data/README.md` | Source tables and data notes |
+| `data/nba_2025_26_players.csv`, `data/raw/` | Merged and per-table source data |
+| `data/processed/` | Notebook outputs |
+| `docs/HOMEWORK_MAPPING.md` | How each notebook step maps to the course homework |
+
+→ System Book: [1.5 Architecture and data flow](SYSTEM_BOOK.md#15-architecture-and-data-flow) ·
+[3.3 How the design evolved](SYSTEM_BOOK.md#33-how-the-design-evolved)
