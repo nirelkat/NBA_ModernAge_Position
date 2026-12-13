@@ -16,20 +16,20 @@ from three. The project asks: **if players are grouped only by what they do on t
 do they match the official positions, and which players fit no group at all?** It deliberately uses only techniques
 practised in the course; how each step maps to the homework is in [docs/HOMEWORK_MAPPING.md](docs/HOMEWORK_MAPPING.md).
 
-→ System Book: [1.1 Purpose](SYSTEM_BOOK.md#11-purpose) · [2.1 Guiding principles](SYSTEM_BOOK.md#21-notation-and-guiding-principles)
+→ System Book: [1.1 Purpose](SYSTEM_BOOK.md#11-purpose) · [1.7 Guiding principles](SYSTEM_BOOK.md#17-guiding-principles-and-notation)
 
 ## Core pipeline
 
-1. **EDA** (`01_EDA.ipynb`): 500-minute filter (582 → 379 players), structural missing values, skewness, redundancy.
-2. **Features & scaling** (`02_Features_Scaling.ipynb`): 13 style features in four dimensions (shot diet, creation,
+1. **EDA** ([`01_EDA.ipynb`](SYSTEM_BOOK.md#21-notebook-01-exploratory-data-analysis)): 500-minute filter (582 → 379 players), structural missing values, skewness, redundancy.
+2. **Features & scaling** ([`02_Features_Scaling.ipynb`](SYSTEM_BOOK.md#22-notebook-02-features-and-scaling)): 13 style features in four dimensions (shot diet, creation,
    rebounding, defense); power transform for clustering, standardisation for anomalies.
-3. **PCA** (`03_PCA.ipynb`): three style axes, interior ↔ perimeter, on-ball creator ↔ off-ball finisher,
+3. **PCA** ([`03_PCA.ipynb`](SYSTEM_BOOK.md#23-notebook-03-principal-component-analysis)): three style axes, interior ↔ perimeter, on-ball creator ↔ off-ball finisher,
    disruptor ↔ scorer (69% of the variance).
-4. **Clustering** (`04_Clustering.ipynb`): k-means into **3 families** (On-Ball Creator, Off-Ball Perimeter, Big) and
+4. **Clustering** ([`04_Clustering.ipynb`](SYSTEM_BOOK.md#24-notebook-04-clustering)): k-means into **3 families** (On-Ball Creator, Off-Ball Perimeter, Big) and
    **8 archetypes**; silhouette, bootstrap stability, border players; DBSCAN.
-5. **Anomalies** (`05_Anomalies.ipynb`): statistical unicorns vs. border players, from DBSCAN noise persistence,
+5. **Anomalies** ([`05_Anomalies.ipynb`](SYSTEM_BOOK.md#25-notebook-05-anomaly-detection)): statistical unicorns vs. border players, from DBSCAN noise persistence,
    distance to centroid and extreme z-scores.
-6. **Validation** (`06_Validation.ipynb`): families and archetypes against listed and played positions.
+6. **Validation** ([`06_Validation.ipynb`](SYSTEM_BOOK.md#26-notebook-06-validation)): families and archetypes against listed and played positions.
 
 | Validation tool | Question it answers |
 |---|---|
@@ -39,8 +39,9 @@ practised in the course; how each step maps to the homework is in [docs/HOMEWORK
 | KNN and decision tree, stratified cross-validation | Can playing style predict the position? |
 | Silhouette by labelling | Which labelling forms compact groups in style space? |
 
-→ System Book: [1.2 What it does](SYSTEM_BOOK.md#12-what-it-does) · [2. Methodology](SYSTEM_BOOK.md#2-methodology) ·
-[3. Validating archetypes against positions](SYSTEM_BOOK.md#3-validating-archetypes-against-positions)
+→ System Book: [1.2 The pipeline at a glance](SYSTEM_BOOK.md#12-the-pipeline-at-a-glance) ·
+[2. The six-notebook pipeline](SYSTEM_BOOK.md#2-the-six-notebook-pipeline) ·
+[2.6 Notebook 06: Validation](SYSTEM_BOOK.md#26-notebook-06-validation)
 
 ## Main findings
 
@@ -54,8 +55,8 @@ practised in the course; how each step maps to the homework is in [docs/HOMEWORK
 | Unusual ≠ in-between | 17 unicorns (10 of them centres) vs. 76 border players (mostly wings) |
 | Archetypes describe style, not quality | Archetype explains about 21% of BPM variance; every archetype has players with negative BPM |
 
-→ System Book: [3.7 Reading the results together](SYSTEM_BOOK.md#37-reading-the-results-together) ·
-[4.9 Remaining limitations](SYSTEM_BOOK.md#49-remaining-limitations)
+→ System Book: [3.1 Cross-notebook takeaways](SYSTEM_BOOK.md#31-cross-notebook-takeaways) ·
+[3.4 Remaining limitations](SYSTEM_BOOK.md#34-remaining-limitations)
 
 ## Quick start
 
@@ -77,13 +78,13 @@ Or run all six headless (each reads the previous one's outputs):
 for nb in notebooks/0*.ipynb; do jupyter nbconvert --to notebook --execute --inplace "$nb"; done
 ```
 
-Reproduce every number quoted in the System Book:
+Reproduce every number quoted in the System Book (`--only 2.4` limits the output to one notebook's section):
 
 ```bash
 python scripts/book_evidence.py
 ```
 
-→ System Book: [1.3 Quick start](SYSTEM_BOOK.md#13-quick-start) · [1.7 Parameters](SYSTEM_BOOK.md#17-parameters)
+→ System Book: [1.6 Running and reproducing](SYSTEM_BOOK.md#16-running-and-reproducing)
 
 ## Running on real data
 
@@ -104,8 +105,8 @@ python scripts/fetch_data.py --season 2025
 Then point the first code cell of `01_EDA.ipynb` at the new file. The anchor players that name the archetypes
 (notebook 04) must exist in that season, and every run **overwrites** the files in `data/processed/`.
 
-→ System Book: [1.4 Running on your own data](SYSTEM_BOOK.md#14-running-on-your-own-data) ·
-[1.6 Input format](SYSTEM_BOOK.md#16-input-format) · [1.12 Data builder](SYSTEM_BOOK.md#112-data-builder)
+→ System Book: [1.3 Data collection](SYSTEM_BOOK.md#13-data-collection) · [1.4 Input data](SYSTEM_BOOK.md#14-input-data) ·
+[1.6 Running and reproducing](SYSTEM_BOOK.md#16-running-and-reproducing)
 
 ## Outputs at a glance
 
@@ -117,8 +118,8 @@ Then point the first code cell of `01_EDA.ipynb` at the new file. The anchor pla
 | `data/processed/validation_summary.csv` | ARI with permutation baseline, R² tables, confusion-matrix scores, CV results, silhouettes |
 | `data/processed/features_*.csv`, `pca_scores.csv`, `nba_2025_26_mp500.csv` | Intermediate tables passed between notebooks |
 
-→ System Book: [1.9 Notebook outputs](SYSTEM_BOOK.md#19-notebook-outputs) ·
-[1.10 Processed files](SYSTEM_BOOK.md#110-processed-files) · [1.11 How to read the results](SYSTEM_BOOK.md#111-how-to-read-the-results)
+→ System Book: [1.5 Architecture and data flow](SYSTEM_BOOK.md#15-architecture-and-data-flow) ·
+[3.2 Reading the archetypes together](SYSTEM_BOOK.md#32-reading-the-archetypes-together)
 
 ## Project architecture
 
@@ -144,7 +145,7 @@ Then point the first code cell of `01_EDA.ipynb` at the new file. The anchor pla
 | File | Purpose |
 |---|---|
 | `README.md` | This overview |
-| `SYSTEM_BOOK.md` | Full manual: usage, methods with worked examples, validation theory, design evolution |
+| `SYSTEM_BOOK.md` | Full manual: data and usage, one section per notebook (method, worked example, findings), synthesis and design evolution |
 | `requirements.txt` | Python dependencies |
 | `scripts/fetch_data.py` | Builds `data/` from the Basketball-Reference mirror |
 | `scripts/book_evidence.py` | Re-derives every worked example and evidence table in the System Book |
@@ -154,5 +155,5 @@ Then point the first code cell of `01_EDA.ipynb` at the new file. The anchor pla
 | `data/processed/` | Notebook outputs |
 | `docs/HOMEWORK_MAPPING.md` | How each notebook step maps to the course homework |
 
-→ System Book: [1.8 Architecture](SYSTEM_BOOK.md#18-architecture) ·
-[4. Methodological evolution](SYSTEM_BOOK.md#4-methodological-evolution)
+→ System Book: [1.5 Architecture and data flow](SYSTEM_BOOK.md#15-architecture-and-data-flow) ·
+[3.3 How the design evolved](SYSTEM_BOOK.md#33-how-the-design-evolved)

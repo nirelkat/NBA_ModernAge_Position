@@ -2,84 +2,72 @@
 
 The full reference manual for the project: an unsupervised-learning pipeline that groups the players of the 2025-26
 NBA regular season by *how they play*, finds the one-of-a-kind players, and measures what the five official positions
-miss. It documents how to run the pipeline, how every number it reports is calculated, and why the analysis is built
-the way it is.
+miss. The book follows the project's own workflow: the data and how to run it (chapter 1), each of the six notebooks
+in order (chapter 2), and what they add up to (chapter 3).
 
 For a short overview and the commands to get started, see the [README](README.md).
 
 ## Table of Contents
 
-- [1. Project overview & architecture](#1-project-overview--architecture)
+- [1. Overview, data collection & architecture](#1-overview-data-collection--architecture)
   - [1.1 Purpose](#11-purpose)
-  - [1.2 What it does](#12-what-it-does)
-  - [1.3 Quick start](#13-quick-start)
-  - [1.4 Running on your own data](#14-running-on-your-own-data)
-  - [1.5 Command-line usage](#15-command-line-usage)
-  - [1.6 Input format](#16-input-format)
-  - [1.7 Parameters](#17-parameters)
-  - [1.8 Architecture](#18-architecture)
-  - [1.9 Notebook outputs](#19-notebook-outputs)
-  - [1.10 Processed files](#110-processed-files)
-  - [1.11 How to read the results](#111-how-to-read-the-results)
-  - [1.12 Data builder](#112-data-builder)
-- [2. Methodology](#2-methodology)
-  - [2.1 Notation and guiding principles](#21-notation-and-guiding-principles)
-  - [2.2 Minutes filter](#22-minutes-filter)
-  - [2.3 Feature construction](#23-feature-construction)
-  - [2.4 Variance inflation factor](#24-variance-inflation-factor)
-  - [2.5 Scaling](#25-scaling)
-  - [2.6 Principal component analysis](#26-principal-component-analysis)
-  - [2.7 k-means, silhouette and stability](#27-k-means-silhouette-and-stability)
-    - [2.7.1 k-means](#271-k-means)
-    - [2.7.2 Silhouette and border players](#272-silhouette-and-border-players)
-    - [2.7.3 Bootstrap stability](#273-bootstrap-stability)
-  - [2.8 DBSCAN and exact noise persistence](#28-dbscan-and-exact-noise-persistence)
-  - [2.9 Anomaly score, unicorns and border players](#29-anomaly-score-unicorns-and-border-players)
-- [3. Validating archetypes against positions](#3-validating-archetypes-against-positions)
-  - [3.1 Why several tools](#31-why-several-tools)
-  - [3.2 Adjusted Rand Index and permutation baseline](#32-adjusted-rand-index-and-permutation-baseline)
-    - [3.2.1 The question it answers](#321-the-question-it-answers)
-    - [3.2.2 Intuition](#322-intuition)
-    - [3.2.3 The statistic](#323-the-statistic)
-    - [3.2.4 Worked example: archetypes vs. listed position](#324-worked-example-archetypes-vs-listed-position)
-    - [3.2.5 From the statistic to a p-value](#325-from-the-statistic-to-a-p-value)
-    - [3.2.6 The decision](#326-the-decision)
-    - [3.2.7 What it misses](#327-what-it-misses)
-  - [3.3 Variance explained by group membership](#33-variance-explained-by-group-membership)
-    - [3.3.1 The question it answers](#331-the-question-it-answers)
-    - [3.3.2 The statistic](#332-the-statistic)
-    - [3.3.3 Worked example: usage by listed position](#333-worked-example-usage-by-listed-position)
-    - [3.3.4 Results](#334-results)
-  - [3.4 Cross-tabulation read as a confusion matrix](#34-cross-tabulation-read-as-a-confusion-matrix)
-    - [3.4.1 The question it answers](#341-the-question-it-answers)
-    - [3.4.2 The procedure](#342-the-procedure)
-    - [3.4.3 Worked example](#343-worked-example)
-    - [3.4.4 How to read it](#344-how-to-read-it)
-  - [3.5 Supervised check: can playing style predict the position?](#35-supervised-check-can-playing-style-predict-the-position)
-    - [3.5.1 The question it answers](#351-the-question-it-answers)
-    - [3.5.2 The procedure](#352-the-procedure)
-    - [3.5.3 The circularity caveat](#353-the-circularity-caveat)
-  - [3.6 Silhouette by labelling](#36-silhouette-by-labelling)
-  - [3.7 Reading the results together](#37-reading-the-results-together)
-- [4. Methodological evolution](#4-methodological-evolution)
-  - [4.1 The starting point](#41-the-starting-point)
-  - [4.2 How to judge a design choice](#42-how-to-judge-a-design-choice)
-  - [4.3 The experiments](#43-the-experiments)
-  - [4.4 Results](#44-results)
-    - [4.4.1 Scaling](#441-scaling)
-    - [4.4.2 Choosing k](#442-choosing-k)
-    - [4.4.3 Anomaly space](#443-anomaly-space)
-    - [4.4.4 Variance explained](#444-variance-explained)
-    - [4.4.5 Validation design](#445-validation-design)
-  - [4.5 Why the alternatives fall short](#45-why-the-alternatives-fall-short)
-  - [4.6 Why the final design closes the gap](#46-why-the-final-design-closes-the-gap)
-  - [4.7 Refinements requested along the way](#47-refinements-requested-along-the-way)
-  - [4.8 The decision](#48-the-decision)
-  - [4.9 Remaining limitations](#49-remaining-limitations)
+  - [1.2 The pipeline at a glance](#12-the-pipeline-at-a-glance)
+  - [1.3 Data collection](#13-data-collection)
+  - [1.4 Input data](#14-input-data)
+  - [1.5 Architecture and data flow](#15-architecture-and-data-flow)
+  - [1.6 Running and reproducing](#16-running-and-reproducing)
+  - [1.7 Guiding principles and notation](#17-guiding-principles-and-notation)
+- [2. The six-notebook pipeline](#2-the-six-notebook-pipeline)
+  - [2.1 Notebook 01: Exploratory data analysis](#21-notebook-01-exploratory-data-analysis)
+    - [2.1.1 Purpose, inputs and outputs](#211-purpose-inputs-and-outputs)
+    - [2.1.2 The 500-minute filter](#212-the-500-minute-filter)
+    - [2.1.3 Structural missing values](#213-structural-missing-values)
+    - [2.1.4 Skewness and redundancy](#214-skewness-and-redundancy)
+    - [2.1.5 Variance explained by position](#215-variance-explained-by-position)
+    - [2.1.6 Findings and design choices](#216-findings-and-design-choices)
+  - [2.2 Notebook 02: Features and scaling](#22-notebook-02-features-and-scaling)
+    - [2.2.1 Purpose, inputs and outputs](#221-purpose-inputs-and-outputs)
+    - [2.2.2 Feature construction](#222-feature-construction)
+    - [2.2.3 Variance inflation factor](#223-variance-inflation-factor)
+    - [2.2.4 Scaling](#224-scaling)
+    - [2.2.5 Findings and design choices](#225-findings-and-design-choices)
+  - [2.3 Notebook 03: Principal component analysis](#23-notebook-03-principal-component-analysis)
+    - [2.3.1 Purpose, inputs and outputs](#231-purpose-inputs-and-outputs)
+    - [2.3.2 Components and parallel analysis](#232-components-and-parallel-analysis)
+    - [2.3.3 Naming the axes](#233-naming-the-axes)
+    - [2.3.4 Findings and design choices](#234-findings-and-design-choices)
+  - [2.4 Notebook 04: Clustering](#24-notebook-04-clustering)
+    - [2.4.1 Purpose, inputs and outputs](#241-purpose-inputs-and-outputs)
+    - [2.4.2 k-means](#242-k-means)
+    - [2.4.3 Choosing k](#243-choosing-k)
+    - [2.4.4 Silhouette and border players](#244-silhouette-and-border-players)
+    - [2.4.5 Bootstrap stability](#245-bootstrap-stability)
+    - [2.4.6 DBSCAN](#246-dbscan)
+    - [2.4.7 Findings and design choices](#247-findings-and-design-choices)
+  - [2.5 Notebook 05: Anomaly detection](#25-notebook-05-anomaly-detection)
+    - [2.5.1 Purpose, inputs and outputs](#251-purpose-inputs-and-outputs)
+    - [2.5.2 Exact noise persistence](#252-exact-noise-persistence)
+    - [2.5.3 Distance to centroid, z-scores and the anomaly score](#253-distance-to-centroid-z-scores-and-the-anomaly-score)
+    - [2.5.4 Findings and design choices](#254-findings-and-design-choices)
+  - [2.6 Notebook 06: Validation](#26-notebook-06-validation)
+    - [2.6.1 Purpose, inputs and outputs](#261-purpose-inputs-and-outputs)
+    - [2.6.2 Adjusted Rand Index and permutation baseline](#262-adjusted-rand-index-and-permutation-baseline)
+    - [2.6.3 Variance explained by each grouping](#263-variance-explained-by-each-grouping)
+    - [2.6.4 Cross-tabulation read as a confusion matrix](#264-cross-tabulation-read-as-a-confusion-matrix)
+    - [2.6.5 Supervised check](#265-supervised-check)
+    - [2.6.6 Silhouette by labelling](#266-silhouette-by-labelling)
+    - [2.6.7 Archetype profiles and value](#267-archetype-profiles-and-value)
+    - [2.6.8 Unicorns and border players by position](#268-unicorns-and-border-players-by-position)
+    - [2.6.9 Findings and design choices](#269-findings-and-design-choices)
+- [3. Synthesis & evolution](#3-synthesis--evolution)
+  - [3.1 Cross-notebook takeaways](#31-cross-notebook-takeaways)
+  - [3.2 Reading the archetypes together](#32-reading-the-archetypes-together)
+  - [3.3 How the design evolved](#33-how-the-design-evolved)
+  - [3.4 Remaining limitations](#34-remaining-limitations)
 
 ---
 
-## 1. Project overview & architecture
+## 1. Overview, data collection & architecture
 
 ### 1.1 Purpose
 
@@ -90,148 +78,69 @@ more than a spot on the floor. The project brief puts the goal of the final stag
 > "formally validate the data-driven groups against the official positions and conclude what archetypes add to the
 > five-position system."
 
-| Goal | How the pipeline addresses it |
+| Goal | Where it is addressed |
 |---|---|
-| Describe players by *what they do*, not by their label | 13 rate-based style features; the position is never a model input ([2.3](#23-feature-construction)) |
-| Find the main dimensions of playing style | PCA with parallel analysis: three axes ([2.6](#26-principal-component-analysis)) |
-| Group players into roles | k-means: 3 families and 8 archetypes ([2.7](#27-k-means-silhouette-and-stability)) |
-| Find the players who fit no role | DBSCAN noise persistence, distance to centroid, z-scores ([2.8](#28-dbscan-and-exact-noise-persistence), [2.9](#29-anomaly-score-unicorns-and-border-players)) |
-| Measure what positions capture and miss | Six validation tools ([chapter 3](#3-validating-archetypes-against-positions)) |
-| Use only techniques practised in the course | Course-technique constraint; mapping in [docs/HOMEWORK_MAPPING.md](docs/HOMEWORK_MAPPING.md) |
+| Describe players by *what they do*, not by their label | 13 rate-based style features; the position is never a model input ([2.2](#22-notebook-02-features-and-scaling)) |
+| Find the main dimensions of playing style | PCA with parallel analysis: three axes ([2.3](#23-notebook-03-principal-component-analysis)) |
+| Group players into roles | k-means: 3 families and 8 archetypes ([2.4](#24-notebook-04-clustering)) |
+| Find the players who fit no role | Noise persistence, distance to centroid, z-scores ([2.5](#25-notebook-05-anomaly-detection)) |
+| Measure what positions capture and miss | Six validation tools ([2.6](#26-notebook-06-validation)) |
+| Use only techniques practised in the course | Course-technique constraint ([1.7](#17-guiding-principles-and-notation)); mapping in [docs/HOMEWORK_MAPPING.md](docs/HOMEWORK_MAPPING.md) |
 
-### 1.2 What it does
+### 1.2 The pipeline at a glance
 
-| Stage | Notebook | Result |
-|---|---|---|
-| 1 | `01_EDA.ipynb` | Filters to 379 players with ≥ 500 minutes; shows missing values are structural; makes the preprocessing decisions |
-| 2 | `02_Features_Scaling.ipynb` | Builds 13 non-redundant style features; chooses the power transform for clustering and standardisation for anomalies |
-| 3 | `03_PCA.ipynb` | Finds three style axes: interior ↔ perimeter, on-ball creator ↔ off-ball finisher, disruptor ↔ scorer |
-| 4 | `04_Clustering.ipynb` | k-means families (k = 3) and archetypes (k = 8), silhouette, bootstrap stability, border players, DBSCAN |
-| 5 | `05_Anomalies.ipynb` | Statistical unicorns vs. border players |
-| 6 | `06_Validation.ipynb` | Validates families and archetypes against listed and played positions; final conclusions |
+| Notebook | Question | Main output | Book section |
+|---|---|---|---|
+| `01_EDA.ipynb` | Which players and columns can be trusted, and how should they be prepared? | `nba_2025_26_mp500.csv` | [2.1](#21-notebook-01-exploratory-data-analysis) |
+| `02_Features_Scaling.ipynb` | Which features describe a role, and on which scale? | `features_raw / _power / _standard.csv` | [2.2](#22-notebook-02-features-and-scaling) |
+| `03_PCA.ipynb` | How many independent dimensions of style are there, and what are they? | `pca_scores.csv` | [2.3](#23-notebook-03-principal-component-analysis) |
+| `04_Clustering.ipynb` | Which roles exist, and how sharply are they separated? | `archetypes.csv` | [2.4](#24-notebook-04-clustering) |
+| `05_Anomalies.ipynb` | Who fits no role, and is that the same as sitting between roles? | `anomalies.csv` | [2.5](#25-notebook-05-anomaly-detection) |
+| `06_Validation.ipynb` | What do archetypes add to the five positions? | `validation_summary.csv` | [2.6](#26-notebook-06-validation) |
 
-The main findings:
+Each notebook is standalone: before every code cell a markdown cell states the **Goal**, **Why it matters** and
+**What to look for**; after every section a **Findings** cell interprets the executed output. The notebooks are
+committed with all outputs and figures embedded.
 
-| Finding | Evidence |
+### 1.3 Data collection
+
+`scripts/fetch_data.py` builds `data/` from the public GitHub mirror `sumitrodatta/bball-reference-datasets` of
+Basketball-Reference season tables.
+
+| Step | What happens |
 |---|---|
-| Positions describe one dimension, size | Position explains PC1 (R² ≈ 0.6) but hardly PC2–PC3 (R² ≤ 0.16) |
-| Archetypes explain twice as much style variance as positions | Mean R² over 13 features: positions 0.27, families 0.39, archetypes 0.54 |
-| Archetypes are related to positions but are not a relabelling | ARI 0.14–0.18; chance gives about 0.000 (permutation p = 0.001) |
-| Roles form a continuum | Silhouette ≤ 0.21 at every k; DBSCAN sees one connected cloud |
-| Unusual ≠ in-between | Unicorns (mostly centres) and border players (mostly wings) are different players |
-| Archetypes describe style, not quality | Archetype explains about 21% of BPM variance; every archetype has players with negative BPM |
+| 1 | Clones the mirror (shallow) into a temporary folder, or reads a local copy given with `--src` |
+| 2 | For six tables (per game, per 100 possessions, advanced, totals, shooting, play-by-play) keeps the season's NBA rows and writes them to `data/raw/<table>_<season>.csv` |
+| 3 | Keeps one row per player: the season-total row (`2TM`, `3TM`, …) for traded players |
+| 4 | Merges the tables on `player_id` into `data/nba_<yy>_<yy>_players.csv` |
 
-### 1.3 Quick start
+| Option | Meaning |
+|---|---|
+| `--season N` | Season ending in year N (default 2026 = 2025-26) |
+| `--src PATH` | Use an existing local copy of the source `Data/` folder instead of cloning it |
+| `--out PATH` | Output folder (default `data/`) |
 
-Install the dependencies (Python 3.10 or newer):
+- The script needs network access to GitHub unless `--src` is given.
+- The mirror is updated over time; the committed data is a snapshot (see [data/README.md](data/README.md)), so a new
+  download can differ slightly for a season that was still being corrected.
+- Re-running it overwrites the files for that season. It never touches `data/processed/`.
 
-```bash
-pip install -r requirements.txt
-```
+### 1.4 Input data
 
-The data is already in the repository, so you can open the notebooks in order:
-
-```bash
-jupyter notebook notebooks/
-```
-
-Or run the whole pipeline headless, in order (each notebook reads the previous one's outputs):
-
-```bash
-for nb in notebooks/0*.ipynb; do jupyter nbconvert --to notebook --execute --inplace "$nb"; done
-```
-
-Reproduce every number quoted in this book:
-
-```bash
-python scripts/book_evidence.py
-```
-
-### 1.4 Running on your own data
-
-**1. What data the pipeline uses.** Notebook 01 reads exactly one file, `data/nba_2025_26_players.csv`. Nothing is
-downloaded, generated or picked automatically while the notebooks run. Every later notebook reads only the files the
-previous notebooks wrote to `data/processed/`.
-
-**2. Building the file for another season.** The data builder writes the season you ask for:
-
-```bash
-python scripts/fetch_data.py --season 2025
-```
-
-This writes `data/nba_2024_25_players.csv` (season = the year the season *ends*) and `data/raw/*_2025.csv`. To analyse
-it, change the file name in the first code cell of §1 in `01_EDA.ipynb`. Two things are tied to 2025-26 and must be
-checked for another season:
-
-| Tied to the season | Where | What to do |
-|---|---|---|
-| Anchor players that name the 8 archetypes and 3 families | `04_Clustering.ipynb` §4a and §9 | Each anchor must be in the data and fall in a different cluster (an `assert` stops the notebook if not) |
-| Numbers quoted in the Findings cells | every notebook | They describe 2025-26 and must be re-read against the new outputs |
-
-**3. What gets written.** Every run **overwrites** the files below; nothing is appended.
-
-| File | Written by | When |
-|---|---|---|
-| `data/processed/nba_2025_26_mp500.csv` | 01 | last cell of §7 |
-| `data/processed/features_raw.csv`, `features_power.csv`, `features_standard.csv` | 02 | §6 |
-| `data/processed/pca_scores.csv` | 03 | §6 |
-| `data/processed/archetypes.csv` | 04 | §9 |
-| `data/processed/anomalies.csv` | 05 | §7 |
-| `data/processed/validation_summary.csv` | 06 | §9 |
-| the notebook itself | each notebook | when run with `--inplace` or saved from Jupyter (figures and tables are embedded) |
-
-**4. What to look at first.** The k-means model-selection plot (04 §2), the archetype fingerprints (04 §4a), the
-unusualness map (05 §5c) and the conclusions table (06 §10).
-
-### 1.5 Command-line usage
-
-The notebooks take no arguments; their settings are constants in the first code cell ([1.7](#17-parameters)). The
-two scripts do:
-
-| Command | Option | Meaning |
-|---|---|---|
-| `python scripts/fetch_data.py` | `--season N` | Season ending in year N (default 2026 = 2025-26) |
-| | `--src PATH` | Use an existing local copy of the source `Data/` folder instead of cloning it |
-| | `--out PATH` | Output folder (default `data/`) |
-| `python scripts/book_evidence.py` | `--only ID` | Print only the sections whose id starts with ID, e.g. `--only 4` or `--only 2.7` |
-
-### 1.6 Input format
-
-`data/nba_2025_26_players.csv` has one row per player (582 rows × 127 columns): traded players keep only their
-season-total row. The columns the pipeline actually uses:
+`data/nba_2025_26_players.csv` has **582 players × 127 columns**, one row per player. The columns the pipeline uses:
 
 | Use | Columns |
 |---|---|
-| Identity and validation targets | `player_id`, `player`, `team`, `pos`; `pg_percent` … `c_percent` (minutes share at each slot, turned into `pos_played`) |
+| Identity and validation targets | `player_id`, `player`, `team`, `pos`; `pg_percent` … `c_percent` (minutes share at each slot, turned into `pos_played` in notebook 01) |
 | Filter | `mp` (total minutes) |
 | The 13 style features | `x3p_ar`, `percent_corner_3s_of_3pa`, `percent_fga_from_x0_3_range`, `percent_fga_from_x10_16_range`, `percent_fga_from_x16_3p_range`, `f_tr`, `usg_percent`, `ast_percent`, `tov_percent`, `percent_assisted_x2p_fg`, `orb_percent`, `drb_percent`, `blk_percent`, `stl_percent` |
 | Value stats (description only, never clustered) | `ts_percent`, `bpm`, `ws_48`, `vorp`, `mp` |
 | Held-out style descriptors (validation only) | `avg_dist_fga`, `percent_dunks_of_fga`, `trb_percent`, `pts_per_100_poss`, `percent_assisted_x3p_fg`, `pf_per_100_poss`, `percent_fga_from_x3_10_range` |
 
-Missing values occur only in shooting percentages, where the player had zero attempts (0 ÷ 0). They are never
-imputed: those columns are not features, and the one share used (`percent_corner_3s_of_3pa`) becomes 0 when a player
-took no threes. The source tables are described in [data/README.md](data/README.md).
+Missing values occur only in shooting percentages of players with zero attempts and are never imputed
+([2.1.3](#213-structural-missing-values)).
 
-### 1.7 Parameters
-
-| Constant | Value | Notebook | Role |
-|---|---|---|---|
-| `MIN_MP` | 500 | 01 | Minutes filter |
-| scaler | Yeo-Johnson `PowerTransformer` | 02 | Clustering space; `StandardScaler` for anomalies |
-| parallel-analysis shuffles | 200, seed 0 | 03 | Number of PCA components to keep |
-| `n_init` | 50 | 04 | k-means restarts per fit (the best is kept) |
-| `SEED` | 0 | 04, 06 | k-means and permutation seeds |
-| `K` | 8 (archetypes); 3 (families) | 04 | Number of clusters |
-| bootstrap refits | 30 per k (ARI), 100 (Jaccard) | 04 | Stability |
-| border threshold | silhouette < 0.05 | 04, 05 | Border player |
-| DBSCAN `min_samples` | 6 | 04, 05 | Density requirement |
-| DBSCAN ε | 2.25 (structure), 2.75 (outliers) | 04 | Two illustrative settings |
-| `TOP_SHARE` | 0.05 | 05 | Share of players flagged as anomalies |
-| `N_PERM` | 1,000 | 06 | Label shuffles for the ARI baseline |
-| `CV_SEED` | 42 | 06 | Cross-validation folds and decision trees |
-| KNN `K` grid / tree depth grid | 1–30 / 1–15 | 06 | Model sweeps |
-
-### 1.8 Architecture
+### 1.5 Architecture and data flow
 
 ```
  sumitrodatta/bball-reference-datasets (GitHub mirror of Basketball-Reference)
@@ -257,33 +166,16 @@ took no threes. The source tables are described in [data/README.md](data/README.
 | `README.md` | Overview and quick start |
 | `SYSTEM_BOOK.md` | This manual |
 | `requirements.txt` | Python dependencies |
-| `scripts/fetch_data.py` | Builds `data/` from the Basketball-Reference mirror ([1.12](#112-data-builder)) |
-| `scripts/book_evidence.py` | Re-derives every worked example and evidence table in this book |
-| `notebooks/01_EDA.ipynb` … `06_Validation.ipynb` | The six pipeline stages ([1.2](#12-what-it-does)) |
+| `scripts/fetch_data.py` | Builds `data/` from the Basketball-Reference mirror ([1.3](#13-data-collection)) |
+| `scripts/book_evidence.py` | Re-derives every worked example and evidence number in this book ([1.6](#16-running-and-reproducing)) |
+| `notebooks/01_EDA.ipynb` … `06_Validation.ipynb` | The six pipeline stages ([chapter 2](#2-the-six-notebook-pipeline)) |
 | `data/README.md` | Source tables and data notes |
 | `data/nba_2025_26_players.csv`, `data/raw/` | Merged and per-table source data |
-| `data/processed/` | Notebook outputs ([1.10](#110-processed-files)) |
+| `data/processed/` | Notebook outputs (table below) |
 | `docs/HOMEWORK_MAPPING.md` | How each notebook step maps to the course homework |
 
-### 1.9 Notebook outputs
-
-Each notebook is standalone: before every code cell a markdown cell states the **Goal**, **Why it matters** and
-**What to look for**; after every section a **Findings** cell interprets the executed output. The notebooks are
-committed with all outputs and figures embedded.
-
-| Notebook | Key figures and tables |
-|---|---|
-| 01 | Minutes "funnel", missing-value report, skewness table, correlation heatmap, style stats by position, listed vs. played position |
-| 02 | VIF table, three-scaler comparison, distance and neighbour agreement, nearest neighbours of well-known players |
-| 03 | Scree plot with parallel analysis, loadings heatmap, player map by position, biplot, robustness table |
-| 04 | Inertia / silhouette / stability by k, archetype fingerprints, archetypes on the PCA map, silhouette plot, Jaccard stability, border players, DBSCAN sweep |
-| 05 | Noise-survival curve, distance to centroid, extreme z-scores, unusualness map, unicorn fingerprints |
-| 06 | ARI vs. the permutation baseline, confusion matrices, R² by feature, CV curves, PCA maps side by side, BPM by archetype, conclusions table |
-
-### 1.10 Processed files
-
-Each file holds only what a later notebook reads, or the final results. All are one row per player in the same
-order, keyed by `player_id`.
+Each processed file holds only what a later notebook reads, or the final results. All are one row per player in the
+same order, keyed by `player_id`.
 
 | File | Written by | Read by | Contents |
 |---|---|---|---|
@@ -296,32 +188,91 @@ order, keyed by `player_id`.
 | `anomalies.csv` | 05 | 06 | `player_id`, `player`, `eps_exit`, `controlling_neighbour`, `dist_to_centroid`, `max_abs_z`, `max_z_feature`, `n_features_abs_z_ge_3`, `anomaly_score`, `category`, `unicorn_type`, `signature` |
 | `validation_summary.csv` | 06 | — | ARI with permutation baseline, R² tables, confusion-matrix scores, CV results, silhouettes |
 
-### 1.11 How to read the results
+### 1.6 Running and reproducing
 
-| Question | Where to look |
+**Install** (Python 3.10 or newer):
+
+```bash
+pip install -r requirements.txt
+```
+
+**Run the notebooks.** The data is in the repository. Open them in order:
+
+```bash
+jupyter notebook notebooks/
+```
+
+Or run all six headless, in order (each reads the previous one's outputs):
+
+```bash
+for nb in notebooks/0*.ipynb; do jupyter nbconvert --to notebook --execute --inplace "$nb"; done
+```
+
+**Reproduce the numbers in this book.** Section ids match the book's sections (2.1 = notebook 01 … 2.6 = notebook 06):
+
+```bash
+python scripts/book_evidence.py
+```
+
+```bash
+python scripts/book_evidence.py --only 2.4
+```
+
+**Which data is used.** Notebook 01 reads exactly one file, `data/nba_2025_26_players.csv`. Nothing is downloaded,
+generated or picked automatically while the notebooks run; every later notebook reads only what the previous ones wrote
+to `data/processed/`.
+
+**Running on another season.** Build the file with `python scripts/fetch_data.py --season 2025`; this writes
+`data/nba_2024_25_players.csv` and `data/raw/*_2025.csv`. Change the file name in the first code cell of §1 in
+`01_EDA.ipynb`, then run the notebooks in order. Two things are tied to 2025-26:
+
+| Tied to the season | Where | What to do |
+|---|---|---|
+| Anchor players that name the 8 archetypes and 3 families | `04_Clustering.ipynb` §4a and §9 | Each anchor must be in the data and fall in a different cluster (an `assert` stops the notebook if not) |
+| Numbers quoted in the Findings cells | every notebook | They describe 2025-26 and must be re-read against the new outputs |
+
+**What gets written.** Every run **overwrites** the processed files; nothing is appended.
+
+| File | Written by | When |
+|---|---|---|
+| `nba_2025_26_mp500.csv` | 01 | §7 |
+| `features_raw.csv`, `features_power.csv`, `features_standard.csv` | 02 | §6 |
+| `pca_scores.csv` | 03 | §6 |
+| `archetypes.csv` | 04 | §9 |
+| `anomalies.csv` | 05 | §7 |
+| `validation_summary.csv` | 06 | §9 |
+| the notebook itself | each | when run with `--inplace` or saved from Jupyter |
+
+**What to look at first:** the k-means model-selection plot (04 §2), the archetype fingerprints (04 §4a), the
+unusualness map (05 §5c) and the conclusions table (06 §10).
+
+**Settings.** The notebooks take no arguments; their settings are constants in the first code cell.
+
+| Constant | Value | Notebook | Role |
+|---|---|---|---|
+| `MIN_MP` | 500 | 01 | Minutes filter |
+| scaler | Yeo-Johnson `PowerTransformer` | 02 | Clustering space; `StandardScaler` for anomalies |
+| parallel-analysis shuffles | 200, seed 0 | 03 | Number of PCA components to keep |
+| `n_init` | 50 | 04 | k-means restarts per fit (the best is kept) |
+| `SEED` | 0 | 04, 06 | k-means and permutation seeds |
+| `K` | 8 (archetypes); 3 (families) | 04 | Number of clusters |
+| bootstrap refits | 30 per k (ARI), 100 (Jaccard) | 04 | Stability |
+| border threshold | silhouette < 0.05 | 04, 05 | Border player |
+| DBSCAN `min_samples` | 6 | 04, 05 | Density requirement |
+| DBSCAN ε | 2.25 (structure), 2.75 (outliers) | 04 | Two illustrative settings |
+| `TOP_SHARE` | 0.05 | 05 | Share of players flagged as anomalies |
+| `N_PERM` | 1,000 | 06 | Label shuffles for the ARI baseline |
+| `CV_SEED` | 42 | 06 | Cross-validation folds and decision trees |
+| KNN `K` grid / tree depth grid | 1–30 / 1–15 | 06 | Model sweeps |
+
+### 1.7 Guiding principles and notation
+
+| Principle | What it means in practice |
 |---|---|
-| Which role does a player have, and how clearly? | `archetypes.csv`: `archetype`, `family`, `silhouette` (near 0 = between two roles) |
-| Is a player one of a kind? | `anomalies.csv`: `category`, `anomaly_score`, `signature` (the three most extreme features) |
-| What does each archetype look like? | 04 §4b (medians in real units) and 06 §7 (with TS%, BPM, WS/48) |
-| How do archetypes relate to positions? | 06 §3 (cross-tabulations) and the conclusions table in 06 §10 |
-
-### 1.12 Data builder
-
-`scripts/fetch_data.py` clones the public mirror `sumitrodatta/bball-reference-datasets` (shallow) into a temporary
-folder, or reads a local copy given with `--src`. For six tables (per game, per 100 possessions, advanced, totals,
-shooting, play-by-play) it keeps the requested season's NBA rows, writes them to `data/raw/`, keeps one row per player
-(the season-total row for traded players), and merges the tables on `player_id`.
-
-- The script needs network access to GitHub unless `--src` is given.
-- The mirror is updated over time; the committed data is a snapshot (see [data/README.md](data/README.md)), so a new
-  download can differ slightly for a season that was still being corrected.
-- Re-running it overwrites the files for that season. It does not touch `data/processed/`.
-
----
-
-## 2. Methodology
-
-### 2.1 Notation and guiding principles
+| Style, not quality or volume | Only rates and shares; no per-game totals, shooting percentages or impact metrics in the features |
+| The position is a validation target, never an input | `pos` and `pos_played` are carried as metadata and used only in notebook 06 |
+| Only course techniques | EDA, scaling, PCA, k-means, DBSCAN, silhouette, z-scores, R², confusion-matrix metrics, KNN, decision trees, cross-validation; the few supporting checks beyond these are listed in [3.3](#33-how-the-design-evolved) |
+| One measure of "variance explained" | Wherever a grouping is compared with a variable, the same tool is used: R² of a linear regression on one-hot dummies ([2.1.5](#215-variance-explained-by-position)) |
 
 | Symbol | Meaning |
 |---|---|
@@ -332,27 +283,39 @@ shooting, play-by-play) it keeps the requested season's NBA rows, writes them to
 | d(i, q) | Euclidean distance between players i and q in a feature space |
 | c(i) | the cluster (archetype) of player i; μ_c its centroid |
 
-Three principles run through every stage:
+---
 
-| Principle | What it means in practice |
+## 2. The six-notebook pipeline
+
+Each section follows the same order: purpose with inputs and outputs, then the methods with their formulas and a
+worked example, then the findings and the design choices with their evidence. All numbers are printed by
+`python scripts/book_evidence.py --only 2.k` for section 2.k.
+
+### 2.1 Notebook 01: Exploratory data analysis
+
+#### 2.1.1 Purpose, inputs and outputs
+
+| | |
 |---|---|
-| Style, not quality or volume | Only rates and shares; no per-game totals, shooting percentages or impact metrics in the features |
-| The position is a validation target, never an input | `pos` and `pos_played` are carried as metadata and used only in notebook 06 |
-| Only course techniques | EDA, scaling, PCA, k-means, DBSCAN, silhouette, z-scores, R², confusion-matrix metrics, KNN, decision trees, cross-validation; a few supporting checks are listed in [4.8](#48-the-decision) |
+| Purpose | Understand the data and make the five preprocessing decisions every later step depends on |
+| Input | `data/nba_2025_26_players.csv` (582 players × 127 columns) |
+| Output | `processed/nba_2025_26_mp500.csv`: the 379 players with ≥ 500 minutes, all columns, plus `pos_played` |
 
-### 2.2 Minutes filter
+#### 2.1.2 The 500-minute filter
 
-Rate stats computed over a few minutes are dominated by chance, so players with fewer than 500 minutes are removed.
+Rate stats computed over a few minutes are dominated by chance, so players with fewer than 500 minutes (about 10
+minutes per game over 50 games) are removed.
 
 | Step | Formula | Meaning |
 |---|---|---|
-| 1 | keep player i if mpᵢ ≥ 500 | about 10 minutes per game over 50 games |
+| 1 | keep player i if mpᵢ ≥ 500 | reliable sample of minutes |
 
 ```math
 \text{keep}_i = \big[\, \mathrm{mp}_i \ge 500 \,\big]
 ```
 
-**Example.** 582 players → **379 kept**. The most extreme block rates below the cut belong to tiny samples:
+**Example.** 582 players → **379 kept** (203 removed, 35%). The most extreme block rates below the cut belong to tiny
+samples:
 
 | Player | Games | Minutes | BLK% |
 |---|---|---|---|
@@ -360,11 +323,88 @@ Rate stats computed over a few minutes are dominated by chance, so players with 
 | Rocco Zikarsky | 5 | 36 | 12.0 |
 | Vladislav Goldin | 9 | 24 | 11.1 |
 
-- Every position keeps 68–101 players, so position comparisons stay meaningful.
+Every position keeps enough players for comparisons: PG 68, SG 101, SF 68, PF 74, C 68.
 
-### 2.3 Feature construction
+#### 2.1.3 Structural missing values
 
-Thirteen features describe a role in four dimensions, each concept once.
+After the filter only **7 columns** have missing values, all shooting percentages, and every one is 0 ÷ 0: the
+player had no attempts from that zone. The value is undefined, not unknown, so imputation would invent information.
+
+**Example.** The 10 players with zero three-point attempts are all centres. Filling their three-point percentage with
+the column median would make each of them a **35.4% three-point shooter**, indistinguishable from a floor-spacing wing.
+
+| Column(s) | Decision |
+|---|---|
+| Shooting percentages (`x3p_percent`, zone make-percentages, corner 3P%) | Excluded from the features; efficiency is used only afterwards to describe archetypes |
+| `percent_corner_3s_of_3pa` | Set to 0 when there are no threes (a frequency: no threes means no corner threes) |
+| `percent_assisted_x3p_fg` | Excluded; `percent_assisted_x2p_fg` (complete) carries the self-creation signal |
+
+#### 2.1.4 Skewness and redundancy
+
+- **Skewness.** 13 of 23 candidate style features have |skew| > 1, mostly the specialist stats (blocks, offensive
+  rebounds, assists, free throws). A Yeo-Johnson transform brings 22 of 23 to |skew| < 0.3. This motivates the power
+  transform chosen in [2.2.4](#224-scaling).
+- **Per-game vs. per-100.** Per-game stats correlate with minutes per game at 0.25–0.86; per-100-possession stats only
+  at −0.09–0.59 (the remaining link is scoring volume, a real basketball signal). Per-100 and percentage stats are used.
+- **Redundant groups.** Pairs with |r| ≥ 0.8 collapse into a few concepts (three-point volume, rebounding, blocks,
+  assists, scoring load, rim attempts); one representative of each is kept. The five shot-zone shares sum to 1, which
+  is resolved in [2.2.3](#223-variance-inflation-factor).
+
+#### 2.1.5 Variance explained by position
+
+How much of a stat does the listed position explain? Fit a linear regression of the stat on one-hot dummies of the
+position (one dropped, plus an intercept). With only dummies as inputs, the prediction for every player is the mean of
+their position, so R² is the between-position part of the variance divided by the total. The same tool is reused in
+notebooks 03 and 06.
+
+| Step | Formula | Meaning |
+|---|---|---|
+| 1 | ŷᵢ = mean of the stat at player i's position | what the regression predicts |
+| 2 | R² = 1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)² | share of variance explained |
+| 3 | equivalently Σ_g n_g (ȳ_g − ȳ)² / Σ(yᵢ − ȳ)² | between-group sum of squares ÷ total |
+
+```math
+\hat{y}_i = \bar{y}_{g(i)}
+```
+
+```math
+R^2 = 1 - \frac{\sum_i (y_i - \hat{y}_i)^2}{\sum_i (y_i - \bar{y})^2} = \frac{\sum_g n_g (\bar{y}_g - \bar{y})^2}{\sum_i (y_i - \bar{y})^2}
+```
+
+**Example: usage (USG%) by listed position.**
+
+| | PG | SG | SF | PF | C |
+|---|---|---|---|---|---|
+| Players | 68 | 101 | 68 | 74 | 68 |
+| Mean USG% | 21.88 | 18.66 | 20.04 | 18.70 | 18.31 |
+
+League mean 19.43; between-group sum of squares 617.3; total 11,626.1; **R² = 0.053**. Position says almost nothing
+about how much of the offense runs through a player. Total rebound rate, by contrast, has R² = 0.641.
+
+#### 2.1.6 Findings and design choices
+
+| Finding | Decision |
+|---|---|
+| 35% of players have < 500 minutes and extreme, unreliable rates | Keep `mp ≥ 500` → 379 players |
+| Missing values are structural | No imputation; exclude make-percentages; corner share → 0 without threes |
+| Per-game stats track minutes | Per-100 and percentage stats only |
+| 13 of 23 candidates strongly skewed | Power transform for clustering ([2.2.4](#224-scaling)) |
+| Only centres are clearly distinct by position; usage is almost unrelated to position (R² = 0.05) | Positions look like a continuum; read cluster labels together with a fit score (silhouette) |
+| Listed = most-played position for 77% of players; disagreements only between neighbouring slots | Keep both `pos` and `pos_played` as validation targets, never as inputs |
+
+### 2.2 Notebook 02: Features and scaling
+
+#### 2.2.1 Purpose, inputs and outputs
+
+| | |
+|---|---|
+| Purpose | Turn the EDA decisions into a non-redundant, scaled feature matrix that defines what "similar players" means |
+| Input | `processed/nba_2025_26_mp500.csv` |
+| Outputs | `features_raw.csv` (real units), `features_power.csv` (clustering space), `features_standard.csv` (anomaly space) |
+
+#### 2.2.2 Feature construction
+
+Thirteen features describe a role in four dimensions, each concept once:
 
 | Dimension | Features |
 |---|---|
@@ -390,12 +430,12 @@ Three are built rather than read:
 ```
 
 **Example (Josh Green).** 3PA rate 0.762 × corner share of threes 0.594 = **corner3_rate 0.453**, the highest in the
-league. Mid-range share 0.017 + 0.000 = 0.017; rim share 0.138.
+league (Nicolas Batum is second at 0.416). Mid-range share 0.017 + 0.000 = 0.017; rim share 0.138.
 
 - The 3–10 ft zone is left out: with the other three shares known it adds no information.
-- No feature is undefined for any player, so no imputation is needed anywhere.
+- No feature is undefined for any player, so no imputation is needed anywhere in the pipeline.
 
-### 2.4 Variance inflation factor
+#### 2.2.3 Variance inflation factor
 
 VIF detects a feature that is a combination of several others, which pairwise correlation can miss.
 
@@ -411,15 +451,13 @@ VIF detects a feature that is a combination of several others, which pairwise co
 **Example.** With all five shot zones the shares sum to 1 and the **maximum VIF is 88,082** (perfect collinearity).
 For the 13 selected features the maximum is **8.8** (rim share, R² = 0.887 on the other 12).
 
-- Computed as the diagonal of the inverse correlation matrix.
-
-### 2.5 Scaling
+#### 2.2.4 Scaling
 
 Euclidean distances need features on a common scale. Two scalers are used, each for a different job.
 
 | Step | Formula | Meaning |
 |---|---|---|
-| 1 (standard) | zᵢⱼ = (xᵢⱼ − x̄ⱼ) / sⱼ | number of standard deviations from the league mean; shape unchanged |
+| 1 (standard) | zᵢⱼ = (xᵢⱼ − x̄ⱼ) / sⱼ | standard deviations from the league mean; shape unchanged |
 | 2 (power) | yᵢⱼ = ψ(xᵢⱼ; λⱼ), then standardise | Yeo-Johnson transform; λⱼ fitted so the feature is as close to normal as possible |
 
 ```math
@@ -432,18 +470,40 @@ z_{ij} = \frac{x_{ij} - \bar{x}_j}{s_j}
 
 **Example (Dwight Powell, free-throw rate).** Raw 1.109 against a league mean of 0.256 and standard deviation 0.126:
 **z = +6.75**, the most extreme value in the league. The fitted λ for free-throw rate is −2.225, which compresses the
-long right tail: after the power transform Powell sits at **+3.44** and the feature's skew falls from 1.35 to 0.01.
+long right tail: after the power transform Powell sits at **+3.44**, and the feature's skew falls from 1.35 to 0.01.
 
-| Space | Used for | Why |
+#### 2.2.5 Findings and design choices
+
+Three scalers were compared on the 13 selected features:
+
+```
+                     mean |skew|  mean excess kurtosis  max |z|  spread share of top 5%
+Standard                   1.026                 1.561    6.749                   0.172
+Power (Yeo-Johnson)        0.035                -0.386    3.443                   0.128
+Quantile (normal)          0.286                 2.991    5.199                   0.227
+```
+
+| Scaler | Verdict | Why |
 |---|---|---|
-| Power-transformed | PCA, k-means, DBSCAN, classifiers | No small group of extreme players dominates the distances |
-| Standardised | Anomaly detection | Keeps genuine extremes extreme; values are z-scores |
+| Standard | Anomaly space; sensitivity check | Keeps the long tails: the top 5% of players carry 17% of the spread. Wrong for clustering, right for finding extremes |
+| Power (Yeo-Johnson) | **Clustering space** | Mean \|skew\| 0.035, no player beyond 3.4 standard deviations, top-5% share 12.8% |
+| Quantile (normal) | Rejected | Looks normal feature by feature, but ties at 0 are piled onto one artificial value (max \|z\| 5.2, kurtosis 3.0, top-5% share 22.7%) |
 
-- The choice is justified with evidence in [4.4.1](#441-scaling).
+- The geometry is fairly robust to the choice: pairwise distances rank-correlate at 0.87–0.92 between scalers.
+- Neighbours cross listed positions freely (e.g. Jokić's nearest players are hub forwards and bigs), which is the
+  point of the feature space.
 
-### 2.6 Principal component analysis
+### 2.3 Notebook 03: Principal component analysis
 
-PCA finds the few directions along which players differ most.
+#### 2.3.1 Purpose, inputs and outputs
+
+| | |
+|---|---|
+| Purpose | Find and name the main axes of playing style; give every later result a map |
+| Inputs | `features_power.csv` (analysis), `features_standard.csv` (robustness) |
+| Output | `pca_scores.csv`: PC1–PC5 scores (PC1–PC3 for the map, PC1–PC5 for one robustness check) |
+
+#### 2.3.2 Components and parallel analysis
 
 | Step | Formula | Meaning |
 |---|---|---|
@@ -476,26 +536,49 @@ PCA finds the few directions along which players differ most.
 Three components are kept (69% of the variance). Nikola Jokić scores PC1 = +1.65 (interior side), PC2 = +3.49 (far
 on the on-ball creator side) and PC3 = +0.18.
 
-| Axis | Positive end (largest loadings) | Negative end |
+#### 2.3.3 Naming the axes
+
+Each axis is named from its largest loadings; the sign is fixed by an anchor feature (rim share, usage, steal rate)
+so reruns give the same orientation.
+
+| Axis | Positive end (loading) | Negative end (loading) |
 |---|---|---|
-| PC1 Interior ↔ Perimeter | rim share, ORB%, BLK%, DRB% | 3PA rate, mid-range share |
-| PC2 On-ball creator ↔ Off-ball finisher | AST%, usage, mid-range share | corner-3 rate, % of 2s assisted |
-| PC3 Disruptor ↔ Self-sufficient scorer | steal rate, TOV% | usage, mid-range share |
+| PC1 Interior ↔ Perimeter | rim share 0.43, ORB% 0.43, BLK% 0.36, DRB% 0.35, FT rate 0.28 | 3PA rate −0.34, mid-range share −0.23 |
+| PC2 On-ball creator ↔ Off-ball finisher | AST% 0.42, usage 0.41, mid-range share 0.34 | corner-3 rate −0.43, % of 2s assisted −0.37, 3PA rate −0.30 |
+| PC3 Disruptor ↔ Self-sufficient scorer | steal rate 0.63, TOV% 0.54 | usage −0.29, mid-range share −0.25 |
 
-- The sign of each axis is fixed by an anchor feature (rim share, usage, steal rate), so reruns give the same
-  orientation.
-- PC4 and PC5 have nearly equal eigenvalues, so their directions are not stable and they are not interpreted.
+#### 2.3.4 Findings and design choices
 
-### 2.7 k-means, silhouette and stability
+| Axis | R² by listed position | R² by played position |
+|---|---|---|
+| PC1 | 0.59 | 0.61 |
+| PC2 | 0.16 | 0.13 |
+| PC3 | 0.13 | 0.10 |
 
-#### 2.7.1 k-means
+- **Positions are a one-dimensional description.** Position explains the size axis well and the creation and
+  disruption axes hardly at all (R² from [2.1.5](#215-variance-explained-by-position)).
+- **The axes are a property of the data, not the scaler:** the loadings of PC1–PC3 under the power and standard
+  scalers point the same way (|cos| = 0.996 each). PC4 and PC5 do not (|cos| ≈ 0.34), as expected from their nearly
+  equal eigenvalues; they are not interpreted.
+- **Decision for clustering:** use the full 13 power-transformed features (redundancy was already removed, and they
+  keep the 31% of variance outside PC1–PC3). PC scores are used for the map and as a robustness check.
 
-k-means splits the players into k groups around centres.
+### 2.4 Notebook 04: Clustering
+
+#### 2.4.1 Purpose, inputs and outputs
+
+| | |
+|---|---|
+| Purpose | Group players into roles; measure how sharply the roles are separated |
+| Inputs | `features_power.csv` (clustering), `features_raw.csv` (profiles), `features_standard.csv`, `pca_scores.csv` (robustness, map) |
+| Output | `archetypes.csv`: `family` (k = 3), `archetype` (k = 8), `silhouette`, `border_player`, PC1–PC3 |
+
+#### 2.4.2 k-means
 
 | Step | Formula | Meaning |
 |---|---|---|
 | 1 | assign each player to the nearest centroid | c(i) = argmin over c of d(i, μ_c) |
-| 2 | move each centroid to the mean of its players | μ_c = mean of {xᵢ : c(i) = c} |
+| 2 | move each centroid to the mean of its players | |
 | 3 | repeat until nothing changes; keep the best of 50 random starts | lowest inertia |
 | 4 | inertia = Σᵢ ‖xᵢ − μ_c(i)‖² | total squared distance to the own centre |
 
@@ -511,13 +594,37 @@ c(i) = \underset{c}{\arg\min}\ \lVert x_i - \mu_c \rVert
 \mathrm{inertia} = \sum_{i=1}^{n} \lVert x_i - \mu_{c(i)} \rVert^2
 ```
 
-**Example.** On the 13 power-transformed features, inertia is 3,112.4 at k = 3 and 2,268.2 at k = 8 (full table in
-[4.4.2](#442-choosing-k)).
+Cluster numbers are arbitrary; names are attached through anchor players (e.g. Rudy Gobert → Rim-Running Big), so
+they survive library changes.
 
-- Cluster numbers are arbitrary; names are attached through anchor players (e.g. Rudy Gobert → Rim-Running Big), so
-  they survive library changes.
+#### 2.4.3 Choosing k
 
-#### 2.7.2 Silhouette and border players
+k-means was fitted for k = 2 … 12 and scored with inertia, the average silhouette ([2.4.4](#244-silhouette-and-border-players))
+and bootstrap stability ([2.4.5](#245-bootstrap-stability)):
+
+```
+     inertia  silhouette  stability (bootstrap ARI)
+k                                                  
+2   3866.255       0.199                      0.661
+3   3112.386       0.205                      0.837
+4   2815.547       0.181                      0.795
+5   2629.435       0.163                      0.627
+6   2482.669       0.147                      0.527
+7   2367.950       0.138                      0.531
+8   2268.173       0.134                      0.532
+9   2198.242       0.129                      0.474
+10  2131.720       0.128                      0.476
+11  2068.456       0.130                      0.459
+12  2017.855       0.122                      0.452
+```
+
+- Inertia always falls as k grows and shows no sharp elbow, so it cannot choose k on its own.
+- **k = 3 is the statistical optimum:** the highest silhouette (0.205) and the highest stability (0.837).
+- From k = 6 to 12 every metric is nearly flat (silhouette 0.12–0.15, stability 0.45–0.53), so within that range k is
+  chosen for interpretability: at **k = 8** every cluster has a distinct, nameable profile.
+- The result is a **two-level taxonomy**: 3 families (robust) and 8 archetypes (detailed).
+
+#### 2.4.4 Silhouette and border players
 
 The silhouette says how clearly a player belongs to their own cluster.
 
@@ -543,27 +650,99 @@ s_i = \frac{b_i - a_i}{\max(a_i, b_i)}
 **Example (Jalen Brunson, Shot-Making Guard).** a = 3.910, nearest other archetype Primary Creator with b = 3.944, so
 **s = 0.009**: Brunson is almost exactly between the two roles. In total **78 of 379 players** are border players.
 
-#### 2.7.3 Bootstrap stability
+#### 2.4.5 Bootstrap stability
 
 Would a slightly different season give the same groups?
 
 | Step | Formula | Meaning |
 |---|---|---|
-| 1 (whole partition) | resample the players with replacement, refit k-means, predict labels for all players, compare with ARI ([3.2](#32-adjusted-rand-index-and-permutation-baseline)); average over 30 resamples | stability of the solution for a given k |
-| 2 (per archetype) | for each archetype, the best Jaccard overlap (shared ÷ combined members) with a cluster of the refit; average over 100 resamples | > 0.85 highly stable, 0.6–0.85 valid, 0.5–0.6 indicative, < 0.5 unstable |
+| 1 (whole partition) | resample players with replacement, refit k-means, predict labels for all players, compare with the Adjusted Rand Index ([2.6.2](#262-adjusted-rand-index-and-permutation-baseline)); average over 30 resamples | stability of the solution for a given k |
+| 2 (per archetype) | best Jaccard overlap of each archetype with a cluster of the refit; average over 100 resamples | > 0.85 highly stable, 0.6–0.85 valid, 0.5–0.6 indicative, < 0.5 unstable |
 
 ```math
 J(A,B) = \frac{|A \cap B|}{|A \cup B|}
 ```
 
-**Example.** k = 3 has stability 0.837 (the highest); k = 8 has 0.532. Per archetype, Rim-Running Big is the only
-highly stable one (Jaccard ≈ 0.86) and Secondary Scoring Wing is unstable (≈ 0.46).
+| Archetype | Jaccard | Verdict |
+|---|---|---|
+| Rim-Running Big | 0.86 | highly stable |
+| Spot-Up Floor Spacer | 0.69 | valid |
+| Stretch Forward | 0.64 | valid |
+| Primary Creator | 0.61 | valid |
+| Hub Big | 0.58 | indicative |
+| Defensive Disruptor | 0.53 | indicative |
+| Shot-Making Guard | 0.52 | indicative |
+| Secondary Scoring Wing | 0.46 | unstable ("versatile / no specialty") |
 
-### 2.8 DBSCAN and exact noise persistence
+#### 2.4.6 DBSCAN
 
-DBSCAN calls a player **core** if at least `min_samples` players (including itself) lie within ε, **border** if it is
-within ε of a core player, and **noise** otherwise. Instead of choosing one ε, notebook 05 computes for every player
-the **smallest ε at which it stops being noise** (ε-exit).
+DBSCAN calls a player **core** if at least `min_samples` = 6 players (including itself) lie within ε, **border** if it
+is within ε of a core player, and **noise** otherwise. Clusters are chains of overlapping core neighbourhoods, so the
+number of clusters is an output, not an input.
+
+| ε | Result |
+|---|---|
+| 2.25 | Two dense regions (250 and 29 players: a perimeter core and an interior core of mostly rim-running bigs), 100 noise |
+| 2.75 | One cluster of 364 players, 15 noise |
+
+Over the whole sweep (ε 1.5–4.0, `min_samples` 4–14) there are never more than two clusters of 20 or more players:
+**roles form one connected cloud**, and only the rim-running big is separated by genuinely lower density. The
+isolation of individual players is measured exactly in [2.5.2](#252-exact-noise-persistence).
+
+#### 2.4.7 Findings and design choices
+
+**The eight archetypes** (medians from notebook 04 §4b):
+
+| Archetype | n | Signature |
+|---|---|---|
+| Primary Creator | 61 | Usage 26%, AST% 26%, only 34% of 2s assisted |
+| Shot-Making Guard | 45 | Usage 21%, AST% 21%, half the shots are threes, very low rebounding |
+| Secondary Scoring Wing | 57 | Close to league average on almost everything |
+| Spot-Up Floor Spacer | 48 | 70% of shots are threes, the most corner threes, low usage |
+| Defensive Disruptor | 50 | Highest steal rate, low usage, three-heavy |
+| Stretch Forward | 56 | Three-point volume *and* rim shots, big-man rebounding and blocks |
+| Hub Big | 31 | Big-man rebounding with usage 23% and AST% 18% (Jokić, Şengün, Giannis, Wembanyama) |
+| Rim-Running Big | 31 | Almost no threes, 63% of shots at the rim, highest ORB% and BLK% |
+
+**Archetypes nest inside families:**
+
+| Archetype | Share in its main family |
+|---|---|
+| Primary Creator, Spot-Up Floor Spacer, Rim-Running Big | 100% |
+| Defensive Disruptor | 92% (Off-Ball Perimeter) |
+| Shot-Making Guard | 87% (On-Ball Creator) |
+| Hub Big | 74% (Big; the rest On-Ball Creator) |
+| Stretch Forward | 70% (Off-Ball Perimeter; the rest Big) |
+| Secondary Scoring Wing | 63% (Off-Ball Perimeter; the rest On-Ball Creator) |
+
+**Robustness to the input** (ARI with the main solution):
+
+| Alternative input | k = 3 | k = 8 |
+|---|---|---|
+| Standardised features | 0.82 | 0.62 |
+| 3 PC scores | 0.96 | 0.68 |
+| 5 PC scores | 0.90 | 0.70 |
+
+- The **family** label is a robust fact about the data; the **archetype** label is a useful description with soft
+  borders, read together with each player's silhouette and each archetype's Jaccard stability.
+- Silhouettes are low at every k (≤ 0.21): **roles form a continuum, not islands.** Clusters partition it.
+- Only the border flag, the silhouette and the labels are exported; the DBSCAN results are not, because notebook 05
+  measures noise itself, for every ε at once.
+
+### 2.5 Notebook 05: Anomaly detection
+
+#### 2.5.1 Purpose, inputs and outputs
+
+| | |
+|---|---|
+| Purpose | Find the players no archetype describes, and separate *unusual* players from *in-between* players |
+| Inputs | `features_standard.csv` (anomaly space), `features_power.csv` (robustness), `features_raw.csv` (signatures), `archetypes.csv` |
+| Output | `anomalies.csv`: the three measures, the anomaly score, the category and each player's signature features |
+
+#### 2.5.2 Exact noise persistence
+
+Instead of choosing one DBSCAN ε, compute for every player the **smallest ε at which it stops being noise** (ε-exit).
+Growing ε only adds neighbours, so a player who joins a cluster never returns to noise.
 
 | Step | Formula | Meaning |
 |---|---|---|
@@ -576,19 +755,16 @@ the **smallest ε at which it stops being noise** (ε-exit).
 ```
 
 **Example (Dwight Powell, standardised space).** Powell's own k-dist is 5.884. The best link is Rudy Gobert: distance
-5.271, and Gobert is core from ε = 2.467, so **ε-exit = 5.271**, the largest in the league. Running scikit-learn's
-DBSCAN confirms it: at ε = 5.261 Powell is noise, at ε = 5.281 Powell is in a cluster.
+5.271, and Gobert is core from ε = 2.467, so **ε-exit = 5.271**, the largest in the league. scikit-learn's DBSCAN
+confirms it: at ε = 5.261 Powell is noise, at ε = 5.281 Powell is in a cluster.
 
-- The formula matches scikit-learn at every ε tested (notebook 05 §2).
 - The player q that achieves the minimum is the **controlling neighbour**: the closest comparable player.
 
-### 2.9 Anomaly score, unicorns and border players
-
-Three measures of "unusual", all in the standardised space, are combined by rank.
+#### 2.5.3 Distance to centroid, z-scores and the anomaly score
 
 | Step | Formula | Meaning |
 |---|---|---|
-| 1 | ε-exitᵢ | isolation from other players ([2.8](#28-dbscan-and-exact-noise-persistence)) |
+| 1 | ε-exitᵢ | isolation from other players |
 | 2 | dᵢ = ‖zᵢ − μ_c(i)‖ | distance to the own archetype centre |
 | 3 | mᵢ = maxⱼ \|zᵢⱼ\| | the most extreme single feature |
 | 4 | scoreᵢ = mean of the percentile ranks of steps 1–3 | 0 = least unusual, 1 = most unusual |
@@ -614,48 +790,57 @@ m_i = \underset{j}{\max}\ |z_{ij}|
 **Example (Dwight Powell).** ε-exit 5.271, distance to centroid 6.182, max |z| 6.75 (free-throw rate): rank 1.000 on
 all three, so **score = 1.000**, the most unusual player in the league (cut-off for the top 5%: 0.929).
 
-- The three measures agree with one another (Spearman 0.66–0.79) but not with the silhouette (|ρ| ≤ 0.24): being
-  unusual and being in-between are different things (notebook 05 §5a).
+#### 2.5.4 Findings and design choices
 
----
+- **Unusual ≠ in-between.** The three measures agree with one another (Spearman 0.66–0.80) but not with the silhouette
+  (|ρ| ≤ 0.24): unicorns are extreme versions of a role, border players are ordinary profiles between two roles.
+- **Choice of space.** The ranking is insensitive to `min_samples` but changes a lot in the power-transformed space:
 
-## 3. Validating archetypes against positions
+```
+min_samples = 4    Spearman 0.993 | top-19 overlap 18
+min_samples = 10   Spearman 0.990 | top-19 overlap 17
+power-transformed  Spearman 0.779 | top-19 overlap 8
+dropped by the power space: ['Andre Drummond', 'Giannis Antetokounmpo', 'Isaiah Stewart', 'Jay Huff', 'Joel Embiid', 'Jusuf Nurkić', 'Luka Dončić', 'Mitchell Robinson', 'Nikola Jokić', 'Paul Reed', 'Victor Wembanyama']
+```
 
-### 3.1 Why several tools
+- The power transform compresses exactly the long-tail specialists an anomaly analysis is looking for, which is why
+  anomalies are measured in the standardised space.
 
-No single number answers "what do archetypes add to positions?". Each tool answers one part:
+### 2.6 Notebook 06: Validation
 
-| Tool | Question | Main result |
+#### 2.6.1 Purpose, inputs and outputs
+
+| | |
+|---|---|
+| Purpose | Formally compare families and archetypes with listed and played positions; conclude what archetypes add |
+| Inputs | `archetypes.csv`, `features_power.csv`, `features_raw.csv`, `anomalies.csv`, `nba_2025_26_mp500.csv` (value stats and held-out descriptors) |
+| Output | `validation_summary.csv` |
+
+No single number answers "what do archetypes add?", so six tools each answer one part:
+
+| Tool | Question | Section |
 |---|---|---|
-| ARI + permutation baseline | Are the two partitions related beyond chance? | 0.14–0.18, far above chance (p = 0.001) |
-| R² on group dummies | Which aspects of style does each grouping capture? | Mean R²: positions 0.27, families 0.39, archetypes 0.54 |
-| Confusion matrix (majority mapping) | If each archetype "predicts" a position, how often is it right? | Accuracy 0.50, macro F1 0.45 |
-| KNN / decision tree with CV | Can playing style predict the position? | Best accuracy 0.59 (baseline 0.27) |
-| Silhouette by labelling | Does a labelling form compact groups in style space? | Positions 0.023, archetypes 0.134, families 0.205 |
-| Group medians, value stats | What does each archetype mean? Style or quality? | Archetype explains about 21% of BPM variance |
+| ARI + permutation baseline | Are the two partitions related beyond chance? | [2.6.2](#262-adjusted-rand-index-and-permutation-baseline) |
+| R² on group dummies | Which aspects of style does each grouping capture? | [2.6.3](#263-variance-explained-by-each-grouping) |
+| Confusion matrix | If each archetype "predicts" a position, how often is it right? | [2.6.4](#264-cross-tabulation-read-as-a-confusion-matrix) |
+| KNN / decision tree with CV | Can playing style predict the position? | [2.6.5](#265-supervised-check) |
+| Silhouette by labelling | Does a labelling form compact groups in style space? | [2.6.6](#266-silhouette-by-labelling) |
+| Profiles and value stats | Do archetypes describe style or quality? | [2.6.7](#267-archetype-profiles-and-value) |
 
-All results are in `validation_summary.csv`; the exact cells are in notebook 06.
+#### 2.6.2 Adjusted Rand Index and permutation baseline
 
-### 3.2 Adjusted Rand Index and permutation baseline
+**The question.** Do archetypes and positions put the same players together? ARI compares two partitions of the same
+players without caring about the group names.
 
-#### 3.2.1 The question it answers
-
-Do archetypes and positions put the same players together? ARI compares two partitions of the same players without
-caring about the group names.
-
-#### 3.2.2 Intuition
-
-Look at every pair of players. A pair "agrees" if both partitions put the two players together. Count the agreeing
-pairs, subtract the number you would expect if the labels were assigned at random with the same group sizes, and
-divide by the largest possible improvement over that.
-
-#### 3.2.3 The statistic
+**The idea.** Look at every pair of players. A pair agrees if both partitions put the two players together. Count the
+agreeing pairs, subtract the number expected if labels were assigned at random with the same group sizes, and divide
+by the largest possible improvement over that.
 
 | Step | Formula | Meaning |
 |---|---|---|
 | 1 | nᵢⱼ = players in archetype i and position j | the cross-tabulation |
 | 2 | S = Σᵢⱼ C(nᵢⱼ, 2) | pairs together in both |
-| 3 | A = Σᵢ C(aᵢ, 2), B = Σⱼ C(bⱼ, 2) | pairs together in the same archetype / same position |
+| 3 | A = Σᵢ C(aᵢ, 2), B = Σⱼ C(bⱼ, 2) | pairs together in the same archetype / at the same position |
 | 4 | E = A · B / C(n, 2) | pairs together in both, expected by chance |
 | 5 | ARI = (S − E) / ((A + B)/2 − E) | 0 = chance, 1 = identical |
 
@@ -671,7 +856,7 @@ E = \frac{A \cdot B}{\binom{n}{2}}
 \mathrm{ARI} = \frac{S - E}{\tfrac{1}{2}(A + B) - E}
 ```
 
-#### 3.2.4 Worked example: archetypes vs. listed position
+**Example: archetypes vs. listed position.**
 
 | Quantity | Value |
 |---|---|
@@ -684,10 +869,8 @@ E = \frac{A \cdot B}{\binom{n}{2}}
 
 ARI = (3,319 − 1,881.2) / (11,912.0 − 1,881.2) = **0.1433**, identical to scikit-learn.
 
-#### 3.2.5 From the statistic to a p-value
-
-ARI is already corrected for chance on average, but how far from 0 can chance alone get? Shuffle the archetype labels
-across players 1,000 times (group sizes stay fixed), recompute the ARI each time, and compare:
+**From the statistic to a p-value.** Shuffle the cluster labels across players 1,000 times (group sizes stay fixed),
+recompute the ARI each time, and compare:
 
 ```math
 p = \frac{\#\{\text{shuffles with ARI} \ge \text{observed}\} + 1}{1000 + 1}
@@ -700,95 +883,64 @@ p = \frac{\#\{\text{shuffles with ARI} \ge \text{observed}\} + 1}{1000 + 1}
 | 3 families vs. listed position | 0.170 | 0.0002 | 0.0038 | 0.022 | 44.4 | 0.001 |
 | 3 families vs. played position | 0.177 | 0.0000 | 0.0034 | 0.018 | 52.0 | 0.001 |
 
-p = 0.001 is the smallest value 1,000 shuffles can give: no shuffle came close.
+**Reading it.** ARI is low but far above chance (p = 0.001 is the smallest value 1,000 shuffles can give): archetypes
+are **related to** positions but are **not a relabelling** of them. For scale, the two versions of "position" agree
+at 0.538.
 
-#### 3.2.6 The decision
+**What it misses.** ARI rewards partitions of the same granularity: families and archetypes nest roughly inside each
+other yet agree only at 0.264. And it cannot say *which* aspects of style drive the disagreement; that is the job of
+the next sections.
 
-ARI is low but far above chance: archetypes are **related to** positions, but they are **not a relabelling** of them.
-For scale, the two versions of "position" (listed and played) agree at ARI 0.54.
+#### 2.6.3 Variance explained by each grouping
 
-#### 3.2.7 What it misses
+The R² of [2.1.5](#215-variance-explained-by-position), computed for every style feature and three groupings:
 
-- ARI rewards partitions of the *same granularity*. Families and archetypes nest roughly inside each other yet agree
-  only at 0.26, because a 3-group and an 8-group labelling cannot score highly against each other.
-- It says nothing about *which* players or features drive the disagreement; that is the job of
-  [3.3](#33-variance-explained-by-group-membership) and [3.4](#34-cross-tabulation-read-as-a-confusion-matrix).
+| Feature | Listed position | 3 families | 8 archetypes |
+|---|---|---|---|
+| ORB% | 0.546 | 0.607 | 0.704 |
+| DRB% | 0.533 | 0.339 | 0.506 |
+| BLK% | 0.464 | 0.401 | 0.503 |
+| AST% | 0.356 | 0.474 | 0.588 |
+| % of 2s assisted | 0.354 | 0.512 | 0.651 |
+| Rim share | 0.334 | 0.522 | 0.705 |
+| 3PA rate | 0.267 | 0.541 | 0.720 |
+| Corner-3 rate | 0.218 | 0.563 | 0.644 |
+| FT rate | 0.152 | 0.263 | 0.439 |
+| TOV% | 0.113 | 0.099 | 0.246 |
+| Mid-range share | 0.089 | 0.336 | 0.444 |
+| STL% | 0.078 | 0.014 | 0.341 |
+| USG% | 0.053 | 0.413 | 0.574 |
+| **Mean, 13 style features** | **0.274** | **0.391** | **0.543** |
+| **Mean, 7 held-out descriptors** | **0.281** | **0.401** | **0.532** |
 
-### 3.3 Variance explained by group membership
+- Position does best on size (rebounding, blocks) and worst on creation and disruption (usage, steals, mid-range,
+  turnovers). Archetypes explain usage more than ten times better (0.574 vs. 0.053).
+- Position beats archetypes on one feature, defensive rebounding (0.533 vs. 0.506): height drives it directly, while
+  archetypes split bigs by offensive role.
+- Even 3 families beat 5 positions, so the gain is not just a matter of more groups.
+- The **held-out descriptors** (average shot distance, dunk share, total rebound %, points per 100 possessions, share
+  of made threes assisted, fouls per 100, share of shots from 3–10 ft) were never used for clustering, so they check
+  that the gain is not only a consequence of how the archetypes were built.
+- The first version of this analysis used η², a separately coded between/total ratio. It equals this R² to within
+  2e-16 on all 13 features; the project now uses the regression formulation everywhere.
 
-#### 3.3.1 The question it answers
+#### 2.6.4 Cross-tabulation read as a confusion matrix
 
-For each style feature, what share of the differences between players does a grouping explain?
-
-#### 3.3.2 The statistic
-
-Fit a linear regression of the feature on one-hot dummies of the grouping (one group dropped, plus an intercept).
-With only dummies as inputs, the prediction for every player is their group's mean, so R² is the between-group part of
-the variance divided by the total.
-
-| Step | Formula | Meaning |
-|---|---|---|
-| 1 | ŷᵢ = mean of the feature in player i's group | what the regression predicts |
-| 2 | R² = 1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)² | share of variance explained |
-| 3 | equivalently Σ_g n_g (ȳ_g − ȳ)² / Σ(yᵢ − ȳ)² | between-group sum of squares ÷ total |
-
-```math
-\hat{y}_i = \bar{y}_{g(i)}
-```
-
-```math
-R^2 = 1 - \frac{\sum_i (y_i - \hat{y}_i)^2}{\sum_i (y_i - \bar{y})^2} = \frac{\sum_g n_g (\bar{y}_g - \bar{y})^2}{\sum_i (y_i - \bar{y})^2}
-```
-
-#### 3.3.3 Worked example: usage by listed position
-
-| | PG | SG | SF | PF | C |
-|---|---|---|---|---|---|
-| Players | 68 | 101 | 68 | 74 | 68 |
-| Mean USG% | 21.88 | 18.66 | 20.04 | 18.70 | 18.31 |
-
-League mean 19.43; between-group sum of squares 617.3; total 11,626.1; **R² = 0.053**. Position tells you almost
-nothing about how much of the offense runs through a player. The 8 archetypes explain the same feature with
-**R² = 0.574**.
-
-#### 3.3.4 Results
-
-| Grouping | Mean R², 13 style features | Mean R², 7 held-out descriptors |
-|---|---|---|
-| Listed position (5 groups) | 0.274 | 0.281 |
-| 3 families | 0.391 | 0.401 |
-| 8 archetypes | 0.543 | 0.532 |
-
-- Position does best on size features (ORB% 0.55, DRB% 0.53, BLK% 0.46) and worst on usage (0.05), steals (0.08),
-  mid-range share (0.09) and turnovers (0.11).
-- Position beats archetypes on one feature, defensive rebounding (0.53 vs. 0.51).
-- The held-out descriptors (average shot distance, dunk share, total rebound %, points per 100 possessions, share of
-  made threes assisted, fouls per 100, share of shots from 3–10 ft) were never used for clustering, so they check
-  that the gain is not only a consequence of how the archetypes were built ([3.5.3](#353-the-circularity-caveat)).
-
-### 3.4 Cross-tabulation read as a confusion matrix
-
-#### 3.4.1 The question it answers
-
-If each archetype stood for one position, how often would it name the right one?
-
-#### 3.4.2 The procedure
+**The procedure.** Map each archetype to its most common listed position (majority mapping), "predict" that position
+for every member, and score the predictions.
 
 | Step | Formula | Meaning |
 |---|---|---|
-| 1 | map each archetype to its most common listed position | majority mapping |
-| 2 | predicted position of player i = mapping of c(i) | |
-| 3 | precision = correct ÷ predicted; recall = correct ÷ actual; F1 = harmonic mean | per position |
-| 4 | accuracy = correct ÷ n; macro F1 = mean F1 over the five positions | overall |
+| 1 | predicted position of player i = most common position in c(i) | majority mapping |
+| 2 | precision = correct ÷ predicted; recall = correct ÷ actual | per position |
+| 3 | F1 = harmonic mean of precision and recall; macro F1 = mean over positions | |
 
 ```math
 \mathrm{precision} = \frac{TP}{TP + FP} \qquad \mathrm{recall} = \frac{TP}{TP + FN} \qquad F_1 = \frac{2 \cdot \mathrm{precision} \cdot \mathrm{recall}}{\mathrm{precision} + \mathrm{recall}}
 ```
 
-#### 3.4.3 Worked example
-
-The majority mapping is Primary Creator and Shot-Making Guard → PG; Secondary Scoring Wing, Spot-Up Floor Spacer and
-Defensive Disruptor → SG; Stretch Forward → PF; Hub Big and Rim-Running Big → C. For centres: 62 players are
+**Example.** Primary Creator and Shot-Making Guard map to PG; Secondary Scoring Wing, Spot-Up Floor Spacer and
+Defensive Disruptor to SG; Stretch Forward to PF; Hub Big and Rim-Running Big to C. For centres: 62 players are
 predicted C, 68 are listed C and 47 are both, so precision = 47/62 = 0.758 and recall = 47/68 = 0.691.
 
 | Position | Precision | Recall | F1 |
@@ -801,30 +953,21 @@ predicted C, 68 are listed C and 47 are both, so precision = 47/62 = 0.758 and r
 
 Accuracy **0.504**, macro F1 **0.447**.
 
-#### 3.4.4 How to read it
-
-- A low score here does **not** mean the clustering failed: the archetypes were never trained to predict positions.
-  It means one position hides several roles and one role is shared by several positions.
+- A low score does **not** mean the clustering failed: archetypes were never trained to predict positions. It means
+  one position hides several roles, and one role is shared by several positions.
 - No archetype is mostly listed small forwards, so SF is never predicted. With the played position, Secondary Scoring
-  Wing maps to SF instead and PF is never predicted: the forward spots are where roles and positions disagree most.
-- Purity (the share of an archetype's most common position) tells the same story: Rim-Running Big is 90% listed
-  centres; the size-weighted average purity is 50%.
+  Wing maps to SF instead and PF is never predicted: the forward spots are where labels and roles disagree most.
+- Purity (share of an archetype's most common position): Rim-Running Big 90%; size-weighted average 50%.
 
-### 3.5 Supervised check: can playing style predict the position?
+#### 2.6.5 Supervised check
 
-#### 3.5.1 The question it answers
+**The procedure.** KNN (K = 1–30) and a decision tree (depth 1–15) are trained on the 13 power-transformed features to
+predict the listed position, the archetype and the family, with 5-fold stratified cross-validation (shuffled, seed
+42): each player is predicted by a model that never saw them, and every fold keeps the class proportions. A
+majority-class baseline always predicts the most common class.
 
-If a model sees only how a player plays, how reliably can it recover the listed position? And how does that compare
-with recovering the archetype or family?
-
-#### 3.5.2 The procedure
-
-KNN (K = 1–30) and a decision tree (depth 1–15) are trained on the 13 power-transformed features with 5-fold
-stratified cross-validation (shuffled, seed 42): each player is predicted by a model that never saw them, and every
-fold keeps the class proportions. A majority-class baseline always predicts the most common class.
-
-**Worked example (KNN, K = 11, listed position).** Five test folds of 76, 76, 76, 76 and 75 players give accuracies
-0.618, 0.605, 0.500, 0.566 and 0.640, so **0.586 ± 0.049** (macro F1 0.584).
+**Example (KNN, K = 11, listed position).** Five test folds of 76, 76, 76, 76 and 75 players give accuracies 0.618,
+0.605, 0.500, 0.566 and 0.640, so **0.586 ± 0.049** (macro F1 0.584).
 
 | Target | Majority baseline | Best KNN | Best tree |
 |---|---|---|---|
@@ -832,16 +975,14 @@ fold keeps the class proportions. A majority-class baseline always predicts the 
 | 8 archetypes | 0.161 | 0.881 ± 0.039 (K = 17) | 0.691 ± 0.037 (depth 7) |
 | 3 families | 0.462 | 0.937 ± 0.021 (K = 12) | 0.865 ± 0.021 (depth 3) |
 
-#### 3.5.3 The circularity caveat
+**The circularity caveat.** The archetypes and families were *built* from these 13 features, so predicting them well
+is expected and partly circular: their scores are a **ceiling** for a label that really is a region of style space.
+The meaningful result is how far the listed position stays below it: about four players in ten get the wrong position
+from a model that knows exactly how they play.
 
-The archetypes and families were *built* from these 13 features, so predicting them well is expected and partly
-circular: their scores are a **ceiling** for a label that really is a region of style space. The meaningful result is
-how far the listed position stays below that ceiling: about four players in ten are assigned the wrong position by a
-model that knows exactly how they play.
+#### 2.6.6 Silhouette by labelling
 
-### 3.6 Silhouette by labelling
-
-The silhouette ([2.7.2](#272-silhouette-and-border-players)) can be computed for any labelling, not only for clusters.
+The silhouette of [2.4.4](#244-silhouette-and-border-players) can be computed for any labelling, not only clusters.
 
 | Labelling | Average silhouette |
 |---|---|
@@ -850,11 +991,52 @@ The silhouette ([2.7.2](#272-silhouette-and-border-players)) can be computed for
 | 8 archetypes | 0.134 |
 | 3 families | 0.205 |
 
-Positions are hardly better than an arbitrary split of the style space. Even the data-driven labels have low values,
-the continuum seen throughout the project. On the PCA map, position medians are ordered along PC1; archetype medians
-spread over both PC1 and PC2.
+Positions are hardly better than an arbitrary split of the style space. On the PCA map, position medians are ordered
+along PC1; archetype medians spread over both PC1 and PC2.
 
-### 3.7 Reading the results together
+#### 2.6.7 Archetype profiles and value
+
+Efficiency and impact stats were never used for clustering, so they test whether archetypes describe *how* players
+play or *how well*.
+
+| Value stat | R² by listed position | R² by archetype |
+|---|---|---|
+| TS% | 0.167 | 0.289 |
+| BPM | 0.065 | 0.215 |
+| WS/48 | 0.157 | 0.242 |
+| VORP | 0.044 | 0.205 |
+| Minutes | 0.019 | 0.072 |
+
+| Archetype | Median BPM | BPM range |
+|---|---|---|
+| Hub Big | +2.0 | −2.4 … +14.2 |
+| Primary Creator | +1.5 | −7.3 … +11.7 |
+| Rim-Running Big | +0.8 | −6.1 … +5.0 |
+| Secondary Scoring Wing | −0.7 | −6.2 … +3.0 |
+| Spot-Up Floor Spacer | −1.0 | −5.4 … +2.5 |
+| Stretch Forward | −1.0 | −4.0 … +2.8 |
+| Defensive Disruptor | −1.2 | −7.0 … +3.0 |
+| Shot-Making Guard | −2.3 | −6.8 … +3.2 |
+
+Archetype explains about 21% of the variance in BPM (position 7%), and every archetype contains players with a
+negative BPM: **archetypes describe style, not quality**. Knowing a player is a Primary Creator does not say whether
+they are an MVP candidate or a struggling backup.
+
+#### 2.6.8 Unicorns and border players by position
+
+| Category | PG | SG | SF | PF | C |
+|---|---|---|---|---|---|
+| Statistical unicorn | 2 | 0 | 1 | 4 | 10 |
+| Unique hybrid | 0 | 1 | 0 | 0 | 1 |
+| Border player | 13 | 23 | 20 | 12 | 8 |
+| Typical | 53 | 77 | 47 | 58 | 49 |
+
+- **Unicorns are mostly centres** (10 of 17): "C" lumps together very different extreme profiles (rim-runners, hubs,
+  stretch bigs).
+- **Border players are most common on the wings:** 29.4% of small forwards and 22.8% of shooting guards, against
+  11.8% of centres. The wings are where roles blend.
+
+#### 2.6.9 Findings and design choices
 
 | If you see… | It means… |
 |---|---|
@@ -865,148 +1047,64 @@ spread over both PC1 and PC2.
 | Style predicts position at 0.59 but archetype at 0.88 | Position carries non-style information (height, roster conventions) and misses style |
 | Archetype R² for BPM ≈ 0.21; negative BPM in every archetype | Archetypes describe style, not quality |
 
+Several tools are used because each fails alone: ARI cannot say which aspects of style differ and penalises
+different granularities; R² on the clustering features favours the archetypes by construction; the classifiers'
+archetype scores are circular. Read together, with held-out descriptors and value stats as independent checks, they
+give a consistent picture.
+
 ---
 
-## 4. Methodological evolution
+## 3. Synthesis & evolution
 
-### 4.1 The starting point
+### 3.1 Cross-notebook takeaways
 
-The first versions of the pipeline differed from the final one in four ways:
-
-| Area | First version | Final version |
+| Finding | Evidence | Section |
 |---|---|---|
-| Clustering | k-means plus Gaussian mixtures and Ward hierarchical clustering; Calinski-Harabasz and Davies-Bouldin indices | k-means (primary) and DBSCAN; inertia, silhouette and bootstrap stability |
-| Variance explained | η² (between-group sum of squares ÷ total), computed by hand | R² of a `LinearRegression` on one-hot dummies, the same tool everywhere |
-| Validation | ARI and cross-tabulations | Six tools ([3.1](#31-why-several-tools)) |
-| Artifacts | Extra columns and files kept "just in case" | Only what a later notebook reads ([1.10](#110-processed-files)) |
+| Positions describe one dimension, size | Position explains PC1 (R² 0.59) but hardly PC2–PC3 (R² ≤ 0.16) | [2.3.4](#234-findings-and-design-choices) |
+| Archetypes explain twice as much style variance | Mean R²: positions 0.274, families 0.391, archetypes 0.543 | [2.6.3](#263-variance-explained-by-each-grouping) |
+| Related to positions, not a relabelling | ARI 0.14–0.18; permutation p = 0.001 | [2.6.2](#262-adjusted-rand-index-and-permutation-baseline) |
+| Style predicts position only moderately | Best CV accuracy 0.586 (baseline 0.266) | [2.6.5](#265-supervised-check) |
+| Roles form a continuum | Silhouette ≤ 0.21 at every k; DBSCAN sees one connected cloud | [2.4.3](#243-choosing-k), [2.4.6](#246-dbscan) |
+| Only the rim-running big is sharply separated | Jaccard 0.86; DBSCAN's only separate dense region | [2.4.5](#245-bootstrap-stability) |
+| Unusual ≠ in-between | Unicorns (mostly centres) vs. border players (mostly wings) | [2.5.4](#254-findings-and-design-choices), [2.6.8](#268-unicorns-and-border-players-by-position) |
+| Archetypes describe style, not quality | Archetype explains about 21% of BPM variance | [2.6.7](#267-archetype-profiles-and-value) |
 
-### 4.2 How to judge a design choice
+### 3.2 Reading the archetypes together
 
-Two kinds of error matter for an unsupervised project, and each costs the reader something different:
+A player's label is best read as four layers:
 
-| Error | Example | Cost |
+| Layer | Column | How to read it |
 |---|---|---|
-| Seeing structure that is not there | Reporting 8 sharply separated "types" in a continuum | The reader trusts labels that move with the next season's data |
-| Missing structure that is there | Compressing the extremes so unicorns look ordinary | The most interesting players disappear |
-| Circular validation | Judging archetypes only on the features they were built from | The archetypes look better than they are |
+| Family | `archetypes.csv: family` | The robust level (stability 0.84; ARI 0.82–0.96 across inputs) |
+| Archetype | `archetypes.csv: archetype` | The detailed role; trust it more for stable archetypes ([2.4.5](#245-bootstrap-stability)) |
+| Fit | `archetypes.csv: silhouette`, `border_player` | Near 0: the player combines this role with the nearest other one |
+| Unusualness | `anomalies.csv: category`, `anomaly_score`, `signature` | A unicorn is an extreme version of its archetype; its signature lists the three most extreme features |
 
-Every decision below is checked against these errors with a reproducible experiment.
-
-### 4.3 The experiments
-
-All tables in 4.4 are printed verbatim by:
-
-```bash
-python scripts/book_evidence.py --only 4
-```
-
-The script uses the same fixed seeds as the notebooks (k-means seed 0, bootstrap seed 0, quantile transformer seed 0).
-
-### 4.4 Results
-
-#### 4.4.1 Scaling
-
-```
-                     mean |skew|  mean excess kurtosis  max |z|  spread share of top 5%
-Standard                   1.026                 1.561    6.749                   0.172
-Power (Yeo-Johnson)        0.035                -0.386    3.443                   0.128
-Quantile (normal)          0.286                 2.991    5.199                   0.227
-```
-
-#### 4.4.2 Choosing k
-
-```
-     inertia  silhouette  stability (bootstrap ARI)
-k                                                  
-2   3866.255       0.199                      0.661
-3   3112.386       0.205                      0.837
-4   2815.547       0.181                      0.795
-5   2629.435       0.163                      0.627
-6   2482.669       0.147                      0.527
-7   2367.950       0.138                      0.531
-8   2268.173       0.134                      0.532
-9   2198.242       0.129                      0.474
-10  2131.720       0.128                      0.476
-11  2068.456       0.130                      0.459
-12  2017.855       0.122                      0.452
-```
-
-#### 4.4.3 Anomaly space
-
-```
-min_samples = 4    Spearman 0.993 | top-19 overlap 18
-min_samples = 10   Spearman 0.990 | top-19 overlap 17
-power-transformed  Spearman 0.779 | top-19 overlap 8
-dropped by the power space: ['Andre Drummond', 'Giannis Antetokounmpo', 'Isaiah Stewart', 'Jay Huff', 'Joel Embiid', 'Jusuf Nurkić', 'Luka Dončić', 'Mitchell Robinson', 'Nikola Jokić', 'Paul Reed', 'Victor Wembanyama']
-```
-
-#### 4.4.4 Variance explained
-
-```
-largest |between/total ratio - R²| over 13 features: 1.94e-16
-```
-
-#### 4.4.5 Validation design
-
-```
-           item  silhouette
-listed position       0.023
-played position       0.025
-     3 families       0.205
-   8 archetypes       0.134
-mean R², 13 clustering features: {'listed position': 0.274, '8 archetypes': 0.543, '3 families': 0.391}
-mean R², 7 held-out features:   {'listed position': 0.281, '8 archetypes': 0.532, '3 families': 0.401}
-```
-
-### 4.5 Why the alternatives fall short
-
-| Alternative | Problem shown by the evidence |
+| Question | Where to look |
 |---|---|
-| Standardised features for clustering (compared in notebook 02) | Mean \|skew\| 1.03 and a player 6.7 standard deviations out: the top 5% of players carry 17% of the total spread, so a few specialists dominate the distances |
-| Quantile transform (compared in notebook 02) | Looks normal feature by feature, but ties at 0 are piled onto one artificial value (max \|z\| 5.2, kurtosis 3.0, top-5% share 23%) |
-| A single "best" k | Silhouette and stability both peak at k = 3, but three groups are too coarse to describe rotation roles |
-| Power-transformed space for anomalies | Keeps only 8 of the 19 most unusual players; it drops exactly the long-tail specialists (Wembanyama, Jokić, Giannis, Dončić, Robinson) |
-| η² computed by hand (first version) | Correct, but a separate formula from the R² used elsewhere; two names for one quantity |
-| ARI alone (first version of notebook 06) | A low ARI cannot say *which* aspects of style positions miss, and it penalises different granularities (families vs. archetypes 0.26) |
+| What does each archetype look like? | 04 §4b (medians in real units) and 06 §7 (with TS%, BPM, WS/48) |
+| How do archetypes relate to positions? | 06 §3 (cross-tabulations) and the conclusions table in 06 §10 |
+| Who is most similar to a unicorn? | `anomalies.csv: controlling_neighbour` |
 
-### 4.6 Why the final design closes the gap
+### 3.3 How the design evolved
 
-| Final choice | Evidence |
-|---|---|
-| Power transform for clustering | Mean \|skew\| 0.035, max \|z\| 3.4, top-5% share 12.8% |
-| Two-level taxonomy (k = 3 and k = 8) | k = 3 is the statistical optimum (silhouette 0.205, stability 0.837); from k = 6 to 12 all metrics are nearly flat (stability 0.45–0.53), so k = 8 is chosen for interpretability and its reliability is reported per archetype |
-| Standardised space for anomalies | Ranking insensitive to `min_samples` (Spearman 0.99, 17–18 of 19 shared) |
-| R² on dummies everywhere | Identical to the old ratio (largest difference 2e-16), and the same course tool in 01, 03 and 06 |
-| Six validation tools, with held-out descriptors | Archetypes keep their advantage on features never used for clustering (mean R² 0.53 vs. 0.28 for positions) |
-
-### 4.7 Refinements requested along the way
-
-The design was tightened in several steps, most of them at the project owner's request:
-
-| Refinement | Reason |
-|---|---|
-| Gaussian mixtures, Ward clustering, Calinski-Harabasz and Davies-Bouldin removed; DBSCAN added | Keep to the techniques practised in the course |
-| Notebooks made standalone, with Goal / Why it matters / What to look for before each code cell and Findings after each section; every number checked against the executed output | Readability for a non-specialist; correctness that is checked rather than claimed |
-| η² replaced by R² of a regression on one-hot dummies | One statistical language across the project |
-| Confusion-matrix reading, KNN and decision trees with stratified CV, silhouette by labelling added to the validation | Course tools that answer questions ARI cannot |
-| End-to-end audit: unused files and columns removed, stale forward references fixed | No historical residue in code, data or narrative |
-
-### 4.8 The decision
-
-| Component | Role |
-|---|---|
-| Power-transformed 13 features | The style space for PCA, clustering and classifiers |
-| Standardised 13 features | The anomaly space |
-| 3 families | Robust structure (stability 0.84, robust to scaler and PCA input) |
-| 8 archetypes | Detailed roles, read together with each player's silhouette and each archetype's Jaccard stability |
-| DBSCAN | Shows where density really separates roles (only the rim-running big) and measures isolation |
-| Six validation tools | Agreement, variance explained, confusion matrix, prediction, compactness, meaning |
+| Step (in order) | Change | Reason |
+|---|---|---|
+| 1 | Data builder and the 01–03 notebooks | Fetch, explore, choose features and scaling, find the style axes |
+| 2 | First clustering with k-means, Gaussian mixtures and Ward hierarchical clustering, scored also with Calinski-Harabasz and Davies-Bouldin | Compare several clustering families |
+| 3 | Gaussian mixtures, Ward and both extra indices removed; DBSCAN added | At the project owner's request: keep to techniques practised in the course |
+| 4 | Notebooks made standalone, with Goal / Why it matters / What to look for and Findings cells; every number checked against the executed output | Readability for a non-specialist; correctness checked rather than claimed |
+| 5 | Anomaly notebook: unicorns vs. border players | Separate "unusual" from "in-between" |
+| 6 | First validation notebook: ARI, cross-tabulations, η² | Compare archetypes with positions |
+| 7 | η² replaced by R² of a regression on one-hot dummies; confusion-matrix reading, KNN and decision trees with stratified CV, silhouette by labelling added | At the project owner's request: one statistical language and course tools that answer what ARI cannot |
+| 8 | End-to-end audit: unused files and columns removed, stale references fixed, the same R² used in notebooks 01 and 03 | No historical residue in code, data or narrative |
+| 9 | This project book and `scripts/book_evidence.py`, organised along the notebook workflow | Every number in the documentation reproducible |
 
 **Supporting checks beyond the course homework** (used to verify decisions, not as models): variance inflation
-factor, parallel analysis, bootstrap ARI and Jaccard stability, the k-distance plot, the exact DBSCAN noise-persistence
+factor, parallel analysis, bootstrap ARI and Jaccard stability, the k-distance plot, the exact noise-persistence
 formula, the Adjusted Rand Index with its permutation baseline, and held-out style descriptors.
 
-### 4.9 Remaining limitations
+### 3.4 Remaining limitations
 
 - **Box-score data under-describes defence.** Only steals, blocks and rebounding enter the features; on-ball defence,
   switching and rim deterrence without a block are invisible.

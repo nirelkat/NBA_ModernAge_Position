@@ -30,4 +30,4 @@ a `2TM`/`3TM`/`4TM` season-total row. The merged file keeps only the season-tota
 
 ## Processed files (`processed/`, written by the notebooks)
 Each file holds only what a later notebook reads, or the final results. Which notebook writes and reads each file,
-and its columns: [System Book 1.10](../SYSTEM_BOOK.md#110-processed-files).
+and its columns: [System Book 1.5](../SYSTEM_BOOK.md#15-architecture-and-data-flow).
