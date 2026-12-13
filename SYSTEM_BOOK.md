@@ -480,14 +480,18 @@ Three scalers were compared on the 13 selected features:
                      mean |skew|  mean excess kurtosis  max |z|  spread share of top 5%
 Standard                   1.026                 1.561    6.749                   0.172
 Power (Yeo-Johnson)        0.035                -0.386    3.443                   0.128
-Quantile (normal)          0.286                 2.991    5.199                   0.227
+Quantile (normal)          0.285                 2.994    5.199                   0.228
 ```
+
+This is the script's output with scikit-learn 1.10. The committed notebook 02 was executed with an earlier version,
+whose quantile transformer gives 0.286 / 2.991 / 0.227 for that row; the other two rows are identical. The quantile
+scaler is only a rejected comparison and feeds nothing downstream.
 
 | Scaler | Verdict | Why |
 |---|---|---|
 | Standard | Anomaly space; sensitivity check | Keeps the long tails: the top 5% of players carry 17% of the spread. Wrong for clustering, right for finding extremes |
 | Power (Yeo-Johnson) | **Clustering space** | Mean \|skew\| 0.035, no player beyond 3.4 standard deviations, top-5% share 12.8% |
-| Quantile (normal) | Rejected | Looks normal feature by feature, but ties at 0 are piled onto one artificial value (max \|z\| 5.2, kurtosis 3.0, top-5% share 22.7%) |
+| Quantile (normal) | Rejected | Looks normal feature by feature, but ties at 0 are piled onto one artificial value (max \|z\| 5.2, kurtosis 3.0, top-5% share about 23%) |
 
 - The geometry is fairly robust to the choice: pairwise distances rank-correlate at 0.87–0.92 between scalers.
 - Neighbours cross listed positions freely (e.g. Jokić's nearest players are hub forwards and bigs), which is the
@@ -530,7 +534,7 @@ Quantile (normal)          0.286                 2.991    5.199                 
 | PC1 | 4.22 | 1.41 | 32.4 |
 | PC2 | 3.38 | 1.29 | 25.9 |
 | PC3 | 1.40 | 1.23 | 10.7 |
-| PC4 | 0.83 | 1.16 | 6.4 |
+| PC4 | 0.83 | 1.16 | 6.3 |
 | PC5 | 0.82 | 1.11 | 6.3 |
 
 Three components are kept (69% of the variance). Nikola Jokić scores PC1 = +1.65 (interior side), PC2 = +3.49 (far
@@ -878,10 +882,10 @@ p = \frac{\#\{\text{shuffles with ARI} \ge \text{observed}\} + 1}{1000 + 1}
 
 | Comparison | Observed ARI | Null mean | Null sd | Null max | z | p |
 |---|---|---|---|---|---|---|
-| 8 archetypes vs. listed position | 0.143 | −0.0001 | 0.0035 | 0.016 | 41.5 | 0.001 |
-| 8 archetypes vs. played position | 0.158 | 0.0000 | 0.0036 | 0.018 | 43.9 | 0.001 |
-| 3 families vs. listed position | 0.170 | 0.0002 | 0.0038 | 0.022 | 44.4 | 0.001 |
-| 3 families vs. played position | 0.177 | 0.0000 | 0.0034 | 0.018 | 52.0 | 0.001 |
+| 8 archetypes vs. listed position | 0.143 | −0.0001 | 0.0035 | 0.0162 | 41.5 | 0.001 |
+| 8 archetypes vs. played position | 0.158 | 0.0000 | 0.0036 | 0.0181 | 43.9 | 0.001 |
+| 3 families vs. listed position | 0.170 | 0.0002 | 0.0038 | 0.0215 | 44.4 | 0.001 |
+| 3 families vs. played position | 0.177 | 0.0000 | 0.0034 | 0.0176 | 52.0 | 0.001 |
 
 **Reading it.** ARI is low but far above chance (p = 0.001 is the smallest value 1,000 shuffles can give): archetypes
 are **related to** positions but are **not a relabelling** of them. For scale, the two versions of "position" agree
